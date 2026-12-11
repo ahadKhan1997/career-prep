@@ -1,0 +1,13 @@
+id,category,title,link,difficulty,status,date_done,confidence,revisit_date,companies,notes
+ai-001,Topic,How transformers and LLMs work,https://jalammar.github.io/illustrated-transformer/,Medium,To do,,,,,
+ai-002,Topic,Prompt engineering,https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview,Easy,To do,,,,,
+ai-003,Topic,Tool use / function calling,https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview,Medium,To do,,,,,
+ai-004,Topic,Building effective agents,https://www.anthropic.com/engineering/building-effective-agents,Medium,To do,,,,,
+ai-005,Topic,Model Context Protocol (MCP),https://modelcontextprotocol.io/,Medium,To do,,,,,
+ai-006,Topic,RAG: retrieval-augmented generation,https://en.wikipedia.org/wiki/Retrieval-augmented_generation,Medium,To do,,,,,
+ai-007,Topic,Embeddings and vector search (pgvector),https://github.com/pgvector/pgvector,Medium,To do,,,,,
+ai-008,Topic,Agent orchestration with LangGraph,https://langchain-ai.github.io/langgraph/,Medium,To do,,,,,
+ai-009,Topic,Evaluations for LLM apps,https://docs.claude.com/en/docs/test-and-evaluate/develop-tests,Medium,To do,,,,,
+ai-010,Topic,LLM observability (Langfuse),https://langfuse.com/docs,Medium,To do,,,,,
+ai-011,Topic,Fine-tuning and LoRA (PEFT),https://huggingface.co/docs/peft/index,Hard,To do,,,,,
+ai-012,Topic,Running local models (Ollama),https://github.com/ollama/ollama,Easy,To do,,,,,

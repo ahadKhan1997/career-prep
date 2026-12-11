@@ -1,0 +1,13 @@
+key,value
+start_date,2026-12-14
+phase1_end,2027-02-28
+phase2_end,2027-05-30
+target_date,2027-08-22
+maintenance_end,2027-11-30
+hours_budget,14.5
+maintenance_hours,5
+bonus_hours,4
+parttime_status,none
+timetable_json,"{""Mon"": [[""14:00"", ""18:00""]], ""Wed"": [[""09:00"", ""13:00""]], ""Thu"": [[""09:00"", ""13:00""]], ""Fri"": [[""09:00"", ""13:00""]]}"
+breaks_json,[]
+last_replan,2026-12-11

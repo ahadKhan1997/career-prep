@@ -1,0 +1,16 @@
+company,interview_format,focus,status,notes
+Amazon,"Online assessment then a loop of coding, system design and behavioural rounds","DSA, system design, Leadership Principles stories",To do,General pattern; verify on the careers page before applying
+AWS,Same process as Amazon,"Distributed systems, cloud depth, Leadership Principles",To do,General pattern; verify on the careers page before applying
+Google,"Phone screen then onsite coding rounds, plus design at higher levels","Strong DSA (harder problems), Googleyness",To do,General pattern; verify on the careers page before applying
+Microsoft,Screen then a loop of coding and design rounds,"DSA, OOP design, collaboration",To do,General pattern; verify on the careers page before applying
+Meta,"Coding rounds, system design and behavioural","Fast, clean DSA; product-scale design",To do,General pattern; verify on the careers page before applying
+Atlassian,"Coding, code design (LLD), system design, values interview","LLD and clean code, Atlassian values",To do,General pattern; verify on the careers page before applying
+Oracle,"Coding and design rounds, varies by team","DSA, OOP/LLD, databases",To do,General pattern; verify on the careers page before applying
+Qualcomm,"Technical rounds, varies by team","DSA, C/C++ or systems fundamentals, OS and networking",To do,General pattern; verify on the careers page before applying
+D. E. Shaw,Online test then several technical rounds,"Hard DSA, maths and puzzles, CS fundamentals",To do,General pattern; verify on the careers page before applying
+JPMorgan Chase,"Online assessment, coding and design, behavioural","DSA, Java/OOP and LLD, system design",To do,General pattern; verify on the careers page before applying
+Stripe,"Practical coding, bug squash, integration and design rounds","Practical coding, API design, idempotency",To do,General pattern; verify on the careers page before applying
+Workday,Coding and design rounds,"DSA, OOP, system design",To do,General pattern; verify on the careers page before applying
+LinkedIn,"Coding, system design, behavioural","DSA, design at scale",To do,General pattern; verify on the careers page before applying
+Intercom,Practical coding and product-minded design,"Practical engineering, Ruby/JS-style pragmatism",To do,General pattern; verify on the careers page before applying
+TikTok,Several coding rounds and design,"Strong DSA, system design for scale",To do,General pattern; verify on the careers page before applying

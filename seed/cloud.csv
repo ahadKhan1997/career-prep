@@ -1,0 +1,17 @@
+id,category,title,link,difficulty,status,date_done,confidence,revisit_date,companies,notes
+cloud-001,Foundations,"Cloud computing models (IaaS/PaaS/SaaS), regions and AZs",https://aws.amazon.com/about-aws/global-infrastructure/,Easy,To do,,,,,
+cloud-002,Security,"IAM: users, roles, policies, least privilege",https://aws.amazon.com/iam/,Medium,To do,,,,,
+cloud-003,Networking,"VPC, subnets, security groups, NACLs",https://aws.amazon.com/vpc/,Medium,To do,,,,,
+cloud-004,Compute,EC2 and auto scaling,https://aws.amazon.com/ec2/,Easy,To do,,,,,
+cloud-005,Compute,Lambda and serverless,https://aws.amazon.com/lambda/,Medium,To do,,,,,
+cloud-006,Compute,"Containers: ECS, EKS, Fargate",https://aws.amazon.com/ecs/,Medium,To do,,,,,
+cloud-007,Storage,"S3: storage classes, policies, lifecycle",https://aws.amazon.com/s3/,Easy,To do,,,,,
+cloud-008,Database,RDS and Aurora,https://aws.amazon.com/rds/,Medium,To do,,,,,
+cloud-009,Database,"DynamoDB: partition keys, GSIs",https://aws.amazon.com/dynamodb/,Medium,To do,,,,Amazon; AWS,
+cloud-010,Integration,"SQS and SNS (queues, pub/sub)",https://aws.amazon.com/sqs/,Medium,To do,,,,,
+cloud-011,Networking,Elastic Load Balancing,https://aws.amazon.com/elasticloadbalancing/,Easy,To do,,,,,
+cloud-012,Networking,Route 53 and CloudFront,https://aws.amazon.com/cloudfront/,Easy,To do,,,,,
+cloud-013,Operations,"CloudWatch: logs, metrics, alarms",https://aws.amazon.com/cloudwatch/,Easy,To do,,,,,
+cloud-014,DevOps,Infrastructure as code (CloudFormation / Terraform),https://developer.hashicorp.com/terraform/intro,Medium,To do,,,,,
+cloud-015,Architecture,AWS Well-Architected Framework,https://aws.amazon.com/architecture/well-architected/,Medium,To do,,,,,
+cloud-016,Optional cert,AWS Cloud Practitioner Essentials (free course),https://explore.skillbuilder.aws/,Easy,To do,,,,,Optional certification path
