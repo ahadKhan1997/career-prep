@@ -249,3 +249,42 @@ test('banner explains each failure reason and hides when there is none', async (
   assert.equal(root.hidden, true);
   assert.equal(root.textContent, '');
 });
+
+// ---------- today (compact focus card on Home) ----------
+test('compact today shows the focus and a link to the tasks tab, without checkboxes', async () => {
+  const { render } = await load('today');
+  const root = el();
+  render(root, todayVm({ compact: true }), noop);
+  assert.ok(root.textContent.includes("TODAY'S FOCUS"));
+  assert.ok(root.textContent.includes('Two Sum'));
+  assert.ok(root.textContent.includes('2 tasks · 2h 30m'));
+  assert.equal(boxes(root).length, 0);
+  const go = find(root, byTag('a'));
+  assert.equal(go.getAttribute('href'), '#tasks');
+  assert.ok(go.textContent.includes("today's tasks"));
+});
+
+test('compact today keeps the empty-week message', async () => {
+  const { render } = await load('today');
+  const root = el();
+  render(root, todayVm({ compact: true, tasks: [], empty: true }), noop);
+  assert.ok(root.textContent.includes('No plan for this week yet'));
+});
+
+// ---------- jobs ----------
+test('jobs shows a card that opens the job tracker in a new tab', async () => {
+  const { render } = await load('jobs');
+  const root = el();
+  render(root, { title: 'Job applications', url: 'https://claude.ai/artifact/abc' }, noop);
+  assert.equal(find(root, byClass('section-title')).textContent, 'Job applications');
+  const a = find(root, byTag('a'));
+  assert.equal(a.getAttribute('href'), 'https://claude.ai/artifact/abc');
+  assert.equal(a.getAttribute('target'), '_blank');
+});
+
+test('jobs never links a non-https url', async () => {
+  const { render } = await load('jobs');
+  const root = el();
+  render(root, { title: 'Job applications', url: 'javascript:alert(1)' }, noop);
+  assert.deepEqual(findAll(root, byTag('a')), []);
+});

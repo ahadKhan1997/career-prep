@@ -12,27 +12,51 @@
 </head>
 <body>
   <div class="shell">
-    <nav class="rail rail--left" aria-label="Sections">
+    <nav class="rail rail--left" aria-label="Screens">
       <span class="rail__logo" aria-hidden="true">SDE</span>
-      <a class="rail__icon is-active" href="#today" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></a>
-      <a class="rail__icon" href="#week" aria-label="This week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></a>
-      <a class="rail__icon" href="#progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
-      <a class="rail__icon" href="#news" aria-label="Cyber news and AI trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></a>
-      <a class="rail__icon" href="#deadlines" aria-label="MSc deadlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg></a>
-      <a class="rail__add" href="#shift" aria-label="Add a part-time shift">+</a>
+      <a class="rail__icon" href="#home" data-screen="home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span class="rail__text">Home</span></a>
+      <a class="rail__icon" href="#tasks" data-screen="tasks" title="Today's tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="rail__text">Tasks</span></a>
+      <a class="rail__icon" href="#news" data-screen="news" title="Cyber news and AI trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span class="rail__text">News</span></a>
+      <a class="rail__icon" href="#deadlines" data-screen="deadlines" title="MSc deadlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span class="rail__text">MSc</span></a>
+      <a class="rail__icon" href="#jobs" data-screen="jobs" title="Job applications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/></svg><span class="rail__text">Jobs</span></a>
+      <a class="rail__add" href="#tasks" data-screen="tasks" data-focus="shift" title="Add a part-time shift" aria-label="Add a part-time shift">+</a>
     </nav>
 
     <main class="main">
       <header id="header" class="header"></header>
       <div id="banner" class="banner" hidden></div>
 
-      <div class="grid">
-        <section id="today" class="card hero" aria-label="Today"></section>
-        <section id="progress" class="card panel-progress" aria-label="Progress"></section>
-        <section id="week" class="card panel-week" aria-label="This week"></section>
-        <section id="news" class="card panel-news" aria-label="Cyber news and AI trends"></section>
-        <section id="deadlines" class="card panel-deadlines" aria-label="MSc deadlines"></section>
-        <section id="shift" class="card panel-shift" aria-label="Add a part-time shift"></section>
+      <div class="screen" data-screen="home">
+        <div class="grid">
+          <section id="focus" class="card hero" aria-label="Today's focus"></section>
+          <section id="progress" class="card panel-progress" aria-label="Your statistics"></section>
+          <section id="week" class="card panel-week" aria-label="This week"></section>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="tasks" hidden>
+        <div class="grid">
+          <section id="tasks" class="card hero panel-tasks" aria-label="Today's tasks"></section>
+          <section id="shift" class="card panel-shift" aria-label="Add a part-time shift"></section>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="news" hidden>
+        <div class="grid">
+          <section id="news" class="card panel-wide" aria-label="Cyber news and AI trends"></section>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="deadlines" hidden>
+        <div class="grid">
+          <section id="deadlines" class="card panel-wide" aria-label="MSc deadlines"></section>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="jobs" hidden>
+        <div class="grid">
+          <section id="jobs" class="card panel-wide panel-jobs" aria-label="Job applications"></section>
+        </div>
       </div>
     </main>
 

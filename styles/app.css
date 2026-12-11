@@ -67,11 +67,13 @@ button, input { font: inherit; color: inherit; }
   height: 46px;
   border-radius: var(--r-icon);
   color: var(--muted);
+  text-decoration: none;
   transition: background .15s, color .15s;
 }
 .rail__icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rail__icon:hover { color: var(--text); background: var(--accent-soft); }
 .rail__icon.is-active { color: #fff; background: var(--accent); box-shadow: 0 8px 20px rgba(229, 56, 59, .35); }
+.rail__text { display: none; }
 .rail__add {
   margin-top: auto;
   display: grid;
@@ -145,12 +147,19 @@ button, input { font: inherit; color: inherit; }
   grid-auto-flow: dense;
   gap: 20px;
 }
+.screen[hidden] { display: none; }
+.screen { animation: rise .35s var(--ease) both; }
 .hero { grid-column: span 8; }
 .panel-progress { grid-column: span 4; grid-row: span 2; }
 .panel-week { grid-column: span 8; }
-.panel-news { grid-column: span 8; }
-.panel-deadlines { grid-column: span 4; }
-.panel-shift { grid-column: span 4; }
+.panel-shift { grid-column: span 4; align-self: start; }
+.panel-wide { grid-column: 1 / -1; }
+.panel-tasks .task-list { max-width: none; }
+.hero__go { display: inline-flex; align-items: center; text-decoration: none; margin-top: 4px; }
+.panel-jobs { max-width: 720px; padding: 32px; background: radial-gradient(circle at 85% 20%, rgba(255, 107, 74, .35), transparent 55%), var(--card); }
+.jobs__lead { max-width: 52ch; margin-bottom: 20px; color: var(--muted); }
+.jobs__open { display: inline-flex; align-items: center; text-decoration: none; }
+.jobs__note { margin-top: 12px; font-size: 12px; color: var(--muted); }
 
 .card {
   min-width: 0;
@@ -382,9 +391,9 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1200px) {
-  .hero, .panel-week, .panel-news { grid-column: span 12; }
+  .hero, .panel-week { grid-column: span 12; }
   .panel-progress { grid-column: span 12; grid-row: auto; }
-  .panel-deadlines, .panel-shift { grid-column: span 6; }
+  .panel-shift { grid-column: span 12; }
   .stats { grid-template-columns: auto 1fr; align-items: center; }
 }
 @media (max-width: 900px) {
@@ -401,6 +410,8 @@ button, input { font: inherit; color: inherit; }
     border-top: 1px solid rgba(255, 255, 255, .06);
   }
   .rail__logo { display: none; }
+  .rail__icon { width: auto; min-width: 52px; height: 52px; padding: 4px 6px; grid-template-rows: auto auto; gap: 2px; }
+  .rail__text { display: block; font-size: 10px; font-weight: 500; line-height: 1; }
   .rail__add { margin-top: 0; }
   .main { padding: 18px 14px 96px; }
   .grid { gap: 14px; }

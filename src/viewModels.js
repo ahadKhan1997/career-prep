@@ -6,6 +6,7 @@ import { trackProgress, dsaBreakdown, streak } from './domain/progress.js';
 import { todayTasks, weekGrid, upcomingDeadlines } from './domain/schedule.js';
 
 const TZ = 'Europe/Dublin';
+export const JOBS_URL = 'https://claude.ai/artifact/7Y9x6aU9v1tMBLM8xpKe1W';
 const DAY_MS = 86400000;
 const utc = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -47,24 +48,29 @@ export function buildViewModels(workbook, { now, source, readOnly, saving, reaso
   const topicTotals = tracks.reduce((a, t) => ({ done: a.done + t.done, total: a.total + t.total }), { done: 0, total: 0 });
   const hoursDone = Math.round((plan.filter((r) => r.status === 'Done').reduce((m, r) => m + (Number(r.est_min) || 0), 0) / 60) * 10) / 10;
 
+  const todayVm = {
+    date: today,
+    readOnly,
+    empty: grid.empty,
+    lastReplan: grid.lastReplan,
+    tasks: todayTasks(plan, today).map((r) => ({
+      taskId: r.task_id,
+      title: r.title,
+      track: r.track,
+      block: r.block,
+      estMin: Number(r.est_min) || 0,
+      status: r.status,
+      saving: saving.has(r.task_id),
+    })),
+  };
+
   return {
     header: { greeting: greetingFor(now), name: 'AHAD', phase, streak: streakDays, source },
     banner: { reason: reason ?? null },
-    today: {
-      date: today,
-      readOnly,
-      empty: grid.empty,
-      lastReplan: grid.lastReplan,
-      tasks: todayTasks(plan, today).map((r) => ({
-        taskId: r.task_id,
-        title: r.title,
-        track: r.track,
-        block: r.block,
-        estMin: Number(r.est_min) || 0,
-        status: r.status,
-        saving: saving.has(r.task_id),
-      })),
-    },
+    today: todayVm,
+    focus: { ...todayVm, compact: true },
+    tasks: todayVm,
+    jobs: { title: 'Job applications', url: JOBS_URL },
     week: { ...grid, today },
     progress: {
       tracks,

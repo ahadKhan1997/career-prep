@@ -44,6 +44,9 @@ test('buildViewModels: header, today and week', () => {
   assert.equal(vm.today.date, '2026-12-15');
   assert.equal(vm.today.empty, false);
   assert.equal(vm.week.today, '2026-12-15');
+  assert.deepEqual(vm.focus, { ...vm.today, compact: true }); // Home tab: focus card
+  assert.deepEqual(vm.tasks, vm.today); // Today's tasks tab: full checklist
+  assert.deepEqual(vm.jobs, { title: 'Job applications', url: 'https://claude.ai/artifact/7Y9x6aU9v1tMBLM8xpKe1W' });
   assert.equal(vm.week.days[0].date, '2026-12-14');
 });
 

@@ -40,10 +40,35 @@ import * as progress from './ui/progress.js';
 import * as deadlines from './ui/deadlines.js';
 import * as news from './ui/news.js';
 import * as shiftForm from './ui/shiftForm.js';
+import * as jobs from './ui/jobs.js';
+import { screenFromHash } from './screens.js';
 
 const CACHE_KEY = 'sde-prep:last-workbook';
-const PANELS = { header, banner, today: todayView, week, progress, deadlines, news, shiftForm };
-const PANEL_IDS = { header: 'header', banner: 'banner', today: 'today', week: 'week', progress: 'progress', deadlines: 'deadlines', news: 'news', shiftForm: 'shift' };
+// view-model key -> [view module, element id]
+const PANELS = {
+  header: [header, 'header'],
+  banner: [banner, 'banner'],
+  focus: [todayView, 'focus'],
+  tasks: [todayView, 'tasks'],
+  week: [week, 'week'],
+  progress: [progress, 'progress'],
+  deadlines: [deadlines, 'deadlines'],
+  news: [news, 'news'],
+  shiftForm: [shiftForm, 'shift'],
+  jobs: [jobs, 'jobs'],
+};
+
+// Shows one screen (tab) at a time, driven by the URL hash.
+function showScreen() {
+  const id = screenFromHash(location.hash);
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.screen !== id;
+  for (const a of document.querySelectorAll('.rail__icon')) {
+    const on = a.dataset.screen === id;
+    a.classList.toggle('is-active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  window.scrollTo(0, 0);
+}
 
 function readCache() {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
@@ -71,8 +96,8 @@ async function boot() {
 
   const render = () => {
     const vms = buildViewModels(state.all, { now: now(), ...state });
-    for (const [name, view] of Object.entries(PANELS)) {
-      const el = document.getElementById(PANEL_IDS[name]);
+    for (const [name, [view, id]] of Object.entries(PANELS)) {
+      const el = document.getElementById(id);
       if (el) view.render(el, vms[name], actions);
     }
   };
@@ -138,6 +163,8 @@ async function boot() {
     },
   };
 
+  showScreen();
+  window.addEventListener('hashchange', showScreen);
   render();
   await load();
   render();

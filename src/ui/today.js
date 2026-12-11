@@ -99,6 +99,8 @@ export function render(el, vm, actions) {
     h('p', { class: 'hero__kicker' }, 'TODAY\'S FOCUS'),
     h('h2', { class: 'hero__title' }, firstTask.title),
     h('p', { class: 'hero__sub' }, `${vm.tasks.length} tasks · ${formattedTime}`),
-    h('ul', { class: 'task-list', attrs: { 'aria-live': 'polite' } }, ...taskListItems)
+    vm.compact
+      ? h('a', { class: 'btn btn--primary hero__go', attrs: { href: '#tasks' } }, "Open today's tasks ▶")
+      : h('ul', { class: 'task-list', attrs: { 'aria-live': 'polite' } }, ...taskListItems)
   );
 }
