@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SDE Prep 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles/app.css">
+  <script>window.SHEET_ID = '1GRXkq5FGC60LkhSczQGgc6Ax9Ktm9bjL-QNtYMbybqc';</script>
+</head>
+<body>
+  <div class="shell">
+    <nav class="rail rail--left" aria-label="Sections">
+      <span class="rail__logo" aria-hidden="true">SDE</span>
+      <a class="rail__icon is-active" href="#today" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></a>
+      <a class="rail__icon" href="#week" aria-label="This week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></a>
+      <a class="rail__icon" href="#progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
+      <a class="rail__icon" href="#news" aria-label="Cyber news and AI trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></a>
+      <a class="rail__icon" href="#deadlines" aria-label="MSc deadlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg></a>
+      <a class="rail__add" href="#shift" aria-label="Add a part-time shift">+</a>
+    </nav>
+
+    <main class="main">
+      <header id="header" class="header"></header>
+      <div id="banner" class="banner" hidden></div>
+
+      <div class="grid">
+        <section id="today" class="card hero" aria-label="Today"></section>
+        <section id="progress" class="card panel-progress" aria-label="Progress"></section>
+        <section id="week" class="card panel-week" aria-label="This week"></section>
+        <section id="news" class="card panel-news" aria-label="Cyber news and AI trends"></section>
+        <section id="deadlines" class="card panel-deadlines" aria-label="MSc deadlines"></section>
+        <section id="shift" class="card panel-shift" aria-label="Add a part-time shift"></section>
+      </div>
+    </main>
+
+    <aside class="rail rail--right" aria-label="Assistant">
+      <span class="rail__assistant" title="Claude assistant (coming soon)" aria-hidden="true">✦</span>
+    </aside>
+  </div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

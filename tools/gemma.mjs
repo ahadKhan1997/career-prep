@@ -25,7 +25,16 @@ export function buildRequest({ model, systemPrompt, taskSpec }) {
 
 export function extractCode(responseText) {
   const match = /```[^\n`]*\n([\s\S]*?)```/.exec(responseText);
-  return (match ? match[1] : responseText).trim();
+  if (match) return match[1].trim();
+  // An opening fence with no close: keep the code, drop the fence line.
+  return responseText.replace(/^\s*```[^\n`]*\n/, '').trim();
+}
+
+// Ollama sets done_reason 'length' when the answer ran out of context: never save half a file.
+export function assertComplete(data) {
+  if (data?.done_reason === 'length') {
+    throw new Error('Gemma hit the token limit (num_ctx); the answer is truncated. Split the task or raise num_ctx.');
+  }
 }
 
 function parseArgs(argv) {
@@ -56,6 +65,7 @@ async function main() {
   });
   if (!res.ok) throw new Error(`Ollama returned ${res.status}: ${await res.text()}`);
   const data = await res.json();
+  assertComplete(data);
   const code = extractCode(data?.message?.content ?? '');
   if (!code) throw new Error('Gemma returned no code');
 

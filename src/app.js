@@ -1,0 +1,150 @@
+// Dashboard wiring. Boots only in a browser; importing it in Node just exposes
+// the pure pieces for tests.
+
+/**
+ * Owns the "saving…" state of ticks. A task shows as done only after the Sheet
+ * confirms the write; any failure reverts it and reports why (Review Focus 4).
+ */
+export function toggleController({ client, today, onState }) {
+  const pending = new Set();
+  return {
+    isSaving: (taskId) => pending.has(taskId),
+    async toggle(taskId, status, prevStatus) {
+      if (pending.has(taskId)) return { ok: false, reason: 'busy' };
+      pending.add(taskId);
+      onState({ taskId, phase: 'saving', status });
+      let res;
+      try {
+        res = await client.setTaskStatus(taskId, status, today());
+      } catch {
+        res = { ok: false, reason: 'error' };
+      }
+      if (!res || typeof res.ok !== 'boolean') res = { ok: false, reason: 'error' };
+      pending.delete(taskId);
+      if (res.ok) onState({ taskId, phase: 'saved', status });
+      else onState({ taskId, phase: 'failed', status: prevStatus, reason: res.reason });
+      return res;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- browser boot
+import { createSheetsClient, createMockClient } from './data/sheetsClient.js';
+import { todayIso } from './data/rows.js';
+import { buildViewModels } from './viewModels.js';
+import * as header from './ui/header.js';
+import * as banner from './ui/banner.js';
+import * as todayView from './ui/today.js';
+import * as week from './ui/week.js';
+import * as progress from './ui/progress.js';
+import * as deadlines from './ui/deadlines.js';
+import * as news from './ui/news.js';
+import * as shiftForm from './ui/shiftForm.js';
+
+const CACHE_KEY = 'sde-prep:last-workbook';
+const PANELS = { header, banner, today: todayView, week, progress, deadlines, news, shiftForm };
+const PANEL_IDS = { header: 'header', banner: 'banner', today: 'today', week: 'week', progress: 'progress', deadlines: 'deadlines', news: 'news', shiftForm: 'shift' };
+
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
+}
+function writeCache(all) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(all)); } catch { /* storage may be blocked */ }
+}
+
+async function boot() {
+  const params = new URLSearchParams(location.search);
+  const useMock = location.protocol === 'file:' || params.get('mock') === '1';
+  // Mock mode only: ?date=YYYY-MM-DD pins "today" to preview a given week.
+  const pinned = useMock && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
+  const now = () => (pinned ? new Date(`${pinned}T12:00:00Z`) : new Date());
+  const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null };
+
+  let client = null;
+  if (useMock) {
+    const data = await fetch(new URL('../mock/sheet.json', import.meta.url)).then((r) => r.json());
+    client = createMockClient(data);
+  } else {
+    const mcp = (await window.claude?.use?.('mcp')) ?? null;
+    if (mcp) client = createSheetsClient({ mcp, spreadsheetId: window.SHEET_ID });
+  }
+
+  const render = () => {
+    const vms = buildViewModels(state.all, { now: now(), ...state });
+    for (const [name, view] of Object.entries(PANELS)) {
+      const el = document.getElementById(PANEL_IDS[name]);
+      if (el) view.render(el, vms[name], actions);
+    }
+  };
+
+  // A failed read keeps the last data loaded, read-only (Review Focus 4).
+  const goOffline = (reason) => {
+    state.reason = reason;
+    state.readOnly = true;
+    state.source = 'offline';
+    if (!state.all) state.all = readCache();
+  };
+
+  const load = async () => {
+    if (!client) return goOffline('unavailable');
+    try {
+      state.all = await client.readAll();
+      if (!useMock) writeCache(state.all);
+      state.readOnly = false;
+      state.source = useMock ? 'mock' : 'live';
+      if (state.reason === 'unavailable' || state.reason === 'error') state.reason = null;
+    } catch (e) {
+      goOffline(e?.reason === 'unavailable' ? 'unavailable' : 'error');
+    }
+  };
+
+  const findPlanRow = (taskId) => state.all?.['Weekly Plan']?.rows.find((r) => r.task_id === taskId);
+
+  const toggles = toggleController({
+    client: client ?? { setTaskStatus: async () => ({ ok: false, reason: 'unavailable' }) },
+    today: () => todayIso(now()),
+    onState: ({ taskId, phase, status, reason }) => {
+      if (phase === 'saving') state.saving.add(taskId);
+      else state.saving.delete(taskId);
+      if (phase === 'saved') {
+        const row = findPlanRow(taskId);
+        if (row) row.status = status; // confirmed by the Sheet; the re-read below fills in the rest
+      }
+      if (phase === 'failed') {
+        state.reason = reason;
+        if (reason === 'unavailable') goOffline('unavailable');
+      }
+      render();
+      // Re-read after any settled write: picks up the topic row update and any replan.
+      if (phase === 'saved' || reason === 'missing') load().then(render);
+    },
+  });
+
+  const actions = {
+    onToggle(taskId, status) {
+      const row = findPlanRow(taskId);
+      if (state.readOnly || !row) return render();
+      toggles.toggle(taskId, status, row.status);
+    },
+    async onAddShift(shift) {
+      if (state.readOnly || !client) return;
+      state.shiftStatus = 'saving';
+      render();
+      const res = await client.addShift(shift);
+      state.shiftStatus = res.ok ? 'saved' : 'error';
+      if (!res.ok) state.reason = res.reason === 'unavailable' ? 'unavailable' : 'error';
+      if (res.ok) await load();
+      render();
+    },
+  };
+
+  render();
+  await load();
+  render();
+  // Refresh when the tab comes back, so a Sunday replan shows up without a reload.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.saving.size === 0) load().then(render);
+  });
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !globalThis.__SDE_NO_BOOT__) boot();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRequest, extractCode } from '../../tools/gemma.mjs';
+import { buildRequest, extractCode, assertComplete } from '../../tools/gemma.mjs';
 
 test('extractCode returns the body of a ```js block', () => {
   const text = 'Here you go:\n```js\nexport const add = (a, b) => a + b;\n```\nDone.';
@@ -26,4 +26,13 @@ test('buildRequest puts the system prompt first, the task spec second, stream fa
     { role: 'system', content: 'SYS' },
     { role: 'user', content: 'TASK' },
   ]);
+});
+
+test('extractCode drops an opening fence that is never closed', () => {
+  assert.equal(extractCode('```css\nbody { color: red; }\n'), 'body { color: red; }');
+});
+
+test('assertComplete refuses a reply that hit the token limit, so no truncated file is written', () => {
+  assert.throws(() => assertComplete({ done: true, done_reason: 'length', message: { content: '```css\na {' } }), /token limit/);
+  assert.doesNotThrow(() => assertComplete({ done: true, done_reason: 'stop', message: { content: 'x' } }));
 });
