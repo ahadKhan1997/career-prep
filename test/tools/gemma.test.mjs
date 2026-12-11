@@ -21,6 +21,7 @@ test('buildRequest puts the system prompt first, the task spec second, stream fa
   assert.equal(req.model, 'gemma4:latest');
   assert.equal(req.stream, false);
   assert.equal(req.think, false);
+  assert.equal(req.options.num_ctx, 8192); // server default (4096) truncates the larger specs
   assert.deepEqual(req.messages, [
     { role: 'system', content: 'SYS' },
     { role: 'user', content: 'TASK' },

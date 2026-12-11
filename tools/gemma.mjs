@@ -18,6 +18,8 @@ export function buildRequest({ model, systemPrompt, taskSpec }) {
     stream: false,
     // Gemma 4 "thinking" makes a 2k-token file take >5 min on CPU; we only want the code.
     think: false,
+    // Spec + whole-file answer runs past Ollama's 4096-token default.
+    options: { num_ctx: 8192 },
   };
 }
 
