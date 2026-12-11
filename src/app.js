@@ -41,7 +41,7 @@ import * as deadlines from './ui/deadlines.js';
 import * as news from './ui/news.js';
 import * as shiftForm from './ui/shiftForm.js';
 import * as jobs from './ui/jobs.js';
-import { screenFromHash } from './screens.js';
+import { screenFromHash, pinnedDate } from './screens.js';
 
 const CACHE_KEY = 'sde-prep:last-workbook';
 // view-model key -> [view module, element id]
@@ -80,9 +80,12 @@ function writeCache(all) {
 async function boot() {
   const params = new URLSearchParams(location.search);
   const useMock = location.protocol === 'file:' || params.get('mock') === '1';
-  // Mock mode only: ?date=YYYY-MM-DD pins "today" to preview a given week.
-  const pinned = useMock && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
-  const now = () => (pinned ? new Date(`${pinned}T12:00:00Z`) : new Date());
+  // A pinned "today" for testing a given day: #tasks-2026-12-14 (live and mock), or ?date= in mock.
+  const queryDate = useMock && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
+  const now = () => {
+    const pinned = pinnedDate(location.hash) ?? queryDate;
+    return pinned ? new Date(`${pinned}T12:00:00Z`) : new Date();
+  };
   const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null };
 
   let client = null;
@@ -164,7 +167,7 @@ async function boot() {
   };
 
   showScreen();
-  window.addEventListener('hashchange', showScreen);
+  window.addEventListener('hashchange', () => { showScreen(); render(); });
   render();
   await load();
   render();
