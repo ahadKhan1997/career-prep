@@ -32,7 +32,7 @@ It applies the planning rules deterministically and prints a one-line summary. `
 - `budgetMin`, `plannedMin`, `bonusMin`, `freeMin`;
 - `writes`: the exact `update_values` / `append_values` calls.
 
-Prefer the script to planning by hand. It maps columns by header name and never overwrites past weeks (the dashboard's streak depends on them). It also keeps the budget arithmetic exact, and getting any of these wrong by eye is easy. If Node isn't available, follow `references/rules.md` by hand and keep to the same row format.
+Prefer the script to planning by hand. It maps columns by header name and never overwrites past weeks (the dashboard's streak depends on them). It also keeps the budget arithmetic exact, and getting any of these wrong by eye is easy. If Node isn't available, apply "Rules the planner applies" below by hand and keep to the same row format and `task_id` scheme.
 
 Read the planned rows before writing. Things to catch:
 - a block he obviously can't do (for example during a shift he mentioned in chat but hasn't entered);
