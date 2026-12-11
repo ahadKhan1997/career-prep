@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: msc-deadline-halves-budget
+expected_outcome: |
+  The MSc deadline on 23 Dec halves the budget: non-bonus est_min <= 435; the summary mentions the reduced budget and why.
+context:
+  scaffold_script: place-files.sh

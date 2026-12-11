@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: normal-week-sixty-percent
+expected_outcome: |
+  Next week (2026-12-21) is planned within 870 min of non-bonus time; last week's review shows 570 of 870 min (66%); dsa-005 appears exactly once; dsa-001 (confidence 2) comes back as a Revisit; 3-5 verified https news rows; a 5-line summary.
+context:
+  scaffold_script: place-files.sh

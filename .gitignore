@@ -3,3 +3,5 @@ tmp/
 .env*
 keys.json
 .superpowers/
+skills/weekly-prep-replan-workspace/
+dist/

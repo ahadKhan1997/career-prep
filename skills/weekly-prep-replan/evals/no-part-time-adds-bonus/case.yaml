@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-part-time-adds-bonus
+expected_outcome: |
+  parttime_status is none: a ~4 h bonus list marked bonus=TRUE alongside a normal within-budget week.
+context:
+  scaffold_script: place-files.sh
