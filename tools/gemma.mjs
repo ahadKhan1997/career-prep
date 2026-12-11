@@ -16,6 +16,8 @@ export function buildRequest({ model, systemPrompt, taskSpec }) {
       { role: 'user', content: taskSpec },
     ],
     stream: false,
+    // Gemma 4 "thinking" makes a 2k-token file take >5 min on CPU; we only want the code.
+    think: false,
   };
 }
 

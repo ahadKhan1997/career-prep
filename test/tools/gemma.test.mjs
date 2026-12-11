@@ -20,6 +20,7 @@ test('buildRequest puts the system prompt first, the task spec second, stream fa
   const req = buildRequest({ model: 'gemma4:latest', systemPrompt: 'SYS', taskSpec: 'TASK' });
   assert.equal(req.model, 'gemma4:latest');
   assert.equal(req.stream, false);
+  assert.equal(req.think, false);
   assert.deepEqual(req.messages, [
     { role: 'system', content: 'SYS' },
     { role: 'user', content: 'TASK' },
