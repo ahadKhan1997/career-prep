@@ -47,3 +47,9 @@
 - News: still 0 rows. thehackernews.com and www.esecurityplanet.com still don't resolve, so the environment's network access hasn't been widened yet.
 - Bug found: the run left the existing Weekly Plan rows out of its retyped snapshot, so its plan would have appended the 17 rows a second time. The run noticed and wrote nothing. Fixed: `plan_week.mjs` now refuses a snapshot with a missing tab or header and prints the rows it read per tab. SKILL.md requires those counts to match the `get_values` results before anything is written.
 - The run flagged a shop shift on 12 Dec in `Part-time` while `parttime_status` is `none`.
+
+### Rerun with full network, 12 Dec 2026 (session `cse_017yHuRxgNHNoQHY4J3ZPRgW`)
+- The task now uses environment `env_01Tck4hUMoPCEo1PNCXYcvJT`, which Ahad created with Full network access. The web UI also gave runs a branch, `claude/compassionate-planck`, but the prompt still forbids pushing.
+- Snapshot complete: the planner's row counts matched the Sheet (Weekly Plan 17, DSA 172, ...). The plan was identical to the 14 Dec week already in the Sheet, so nothing in the plan changed.
+- **Cyber News went from 5 to 9 rows** (all https, dated 11–12 Dec): Vite dev-server RCE, the GitHub supply-chain breach, GitLab's hidden AI-agent instructions, and NemesIIS stealing ASP.NET machine keys.
+- Not yet exercised: the Weekly Review row and planning week 2. The first run that does both is Sunday 20 Dec at 19:40, after the first real week.
