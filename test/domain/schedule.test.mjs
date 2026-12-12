@@ -58,6 +58,15 @@ test('weekGrid: a date inside a break shows no class (breaks_json, inclusive)', 
   assert.ok(weekGrid(all, '2026-12-14').days[0].blocks.some((b) => b.kind === 'class'));
 });
 
+test('weekGrid: a break written with "label" instead of "name" still shows its name', () => {
+  const all = makeAll({
+    settings: { breaks_json: JSON.stringify([{ start: '2026-12-25', end: '2027-01-01', label: 'Christmas break' }]) },
+    tabs: { 'Weekly Plan': [{ task_id: 'x', date: '2026-12-28', block: '10:00-11:00', title: 'x', status: 'To do' }] },
+  });
+  const br = weekGrid(all, '2026-12-28').days[0].blocks.find((b) => b.kind === 'break');
+  assert.equal(br.title, 'No classes: Christmas break');
+});
+
 test('weekGrid: a week with no plan rows is empty and reports last_replan from Settings (RF5)', () => {
   const g = weekGrid(makeAll({ tabs: { 'Weekly Plan': PLAN } }), '2026-12-28');
   assert.equal(g.empty, true);

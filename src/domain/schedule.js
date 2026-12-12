@@ -38,7 +38,7 @@ export function weekGrid(all, weekStartIso) {
   const settings = settingsOf(all);
   const timetable = parseJson(settings.timetable_json, {});
   const breaks = (parseJson(settings.breaks_json, []) || [])
-    .map((b) => ({ start: parseDate(b.start), end: parseDate(b.end), name: b.name ?? '' }))
+    .map((b) => ({ start: parseDate(b.start), end: parseDate(b.end), name: b.name ?? b.label ?? '' }))
     .filter((b) => b.start && b.end);
   const plan = all['Weekly Plan']?.rows ?? [];
   const shifts = all['Part-time']?.rows ?? [];

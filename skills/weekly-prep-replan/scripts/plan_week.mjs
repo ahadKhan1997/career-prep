@@ -76,7 +76,7 @@ function settingsOf(snapshot) {
     bonusHours: Number(s.bonus_hours) || 4,
     partTime: String(s.parttime_status ?? 'none').trim().toLowerCase() || 'none',
     timetable: json(s.timetable_json, {}),
-    breaks: (json(s.breaks_json, []) || []).map((b) => ({ start: parseDate(b.start), end: parseDate(b.end), name: b.name ?? '' })).filter((b) => b.start && b.end),
+    breaks: (json(s.breaks_json, []) || []).map((b) => ({ start: parseDate(b.start), end: parseDate(b.end), name: b.name ?? b.label ?? '' })).filter((b) => b.start && b.end),
   };
 }
 function phaseFor(date, st) {
