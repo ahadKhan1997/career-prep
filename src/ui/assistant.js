@@ -114,6 +114,14 @@ export function mount(el, { available, modes, models, ask, storage }) {
   draw();
   return {
     focus() { box?.focus?.(); },
+    // Puts a ready-made question in the box (e.g. from a task's detail card); he edits or sends it.
+    prefill({ modeId: wanted, text }) {
+      if (off) return;
+      if (modes.some((m) => m.id === wanted)) modeId = wanted;
+      draw();
+      box.value = String(text ?? '');
+      box.focus?.();
+    },
     destroy() { controller?.abort(); clear(el); },
   };
 }

@@ -322,3 +322,27 @@ test('banner: a failed read says the data is read-only, not that a save failed (
   assert.match(msg, /read-only/);
   assert.doesNotMatch(msg, /save/i);
 });
+
+test('today list: each task has a Details button that opens its card', async () => {
+  const { render } = await load('today');
+  const root = el();
+  const opened = [];
+  render(root, todayVm(), { ...noop, onOpenTask: (id) => opened.push(id) });
+  const btns = findAll(root, byClass('task__more'));
+  assert.equal(btns.length, todayVm().tasks.length);
+  assert.equal(btns[0].tagName, 'button');
+  assert.match(btns[0].getAttribute('aria-label'), /^Details for /);
+  btns[0].dispatch('click');
+  assert.deepEqual(opened, [todayVm().tasks[0].taskId]);
+});
+
+test('week: a study block title is a button that opens its card; classes are not', async () => {
+  const { render } = await load('week');
+  const root = el();
+  const opened = [];
+  render(root, weekVm(), { ...noop, onOpenTask: (id) => opened.push(id) });
+  const btns = findAll(root, byClass('block__open'));
+  assert.equal(btns.length, 2, 'the two study blocks');
+  btns[0].dispatch('click');
+  assert.deepEqual(opened, ['t1']);
+});

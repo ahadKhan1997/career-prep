@@ -85,3 +85,38 @@ test('buildViewModels works on an empty workbook (first load failed)', () => {
   assert.equal(vm.header.source, 'offline');
   assert.deepEqual(vm.header.phase, { number: 1, name: 'Foundations', daysToTarget: 250 }); // plan dates, not 'Maintenance'
 });
+
+// ---------- task detail card ----------
+const detailAll = () => makeAll({
+  tabs: {
+    'Weekly Plan': [
+      { task_id: 'w-1', date: '2026-12-15', block: '09:30-10:30', track: 'DSA', item_tab: 'DSA', item_id: 'dsa-001', title: 'Contains Duplicate', est_min: '60', status: 'To do' },
+      { task_id: 'w-2', date: '2026-12-15', block: '19:00-19:30', track: 'Cyber Security', item_tab: '', item_id: '', title: "Read this week's cyber news digest", est_min: '30', status: 'To do' },
+    ],
+    DSA: [{ id: 'dsa-001', category: 'Arrays & Hashing', title: 'Contains Duplicate', link: 'https://leetcode.com/problems/contains-duplicate/', difficulty: 'Easy', status: 'To do', companies: 'Amazon; Google', notes: 'use a set' }],
+  },
+});
+
+test('taskDetail joins the plan row with its topic item', async () => {
+  const { taskDetail } = await import('../src/viewModels.js');
+  assert.deepEqual(taskDetail(detailAll(), 'w-1'), {
+    taskId: 'w-1', title: 'Contains Duplicate', track: 'DSA', date: '2026-12-15', block: '09:30-10:30', estMin: 60, status: 'To do',
+    itemTab: 'DSA', category: 'Arrays & Hashing', difficulty: 'Easy', link: 'https://leetcode.com/problems/contains-duplicate/', companies: 'Amazon; Google', notes: 'use a set',
+  });
+});
+
+test('taskDetail: a task with no topic item has empty item fields; an unknown id gives null', async () => {
+  const { taskDetail } = await import('../src/viewModels.js');
+  const d = taskDetail(detailAll(), 'w-2');
+  assert.equal(d.title, "Read this week's cyber news digest");
+  assert.equal(d.link, '');
+  assert.equal(d.itemTab, '');
+  assert.equal(taskDetail(detailAll(), 'nope'), null);
+  assert.equal(taskDetail(null, 'w-1'), null);
+});
+
+test('buildViewModels: openTask fills the detail panel, otherwise it is null', () => {
+  const base = { now, source: 'live', readOnly: false, saving: new Set(), reason: null, shiftStatus: null };
+  assert.equal(buildViewModels(detailAll(), base).detail, null);
+  assert.equal(buildViewModels(detailAll(), { ...base, openTask: 'w-1' }).detail.link, 'https://leetcode.com/problems/contains-duplicate/');
+});

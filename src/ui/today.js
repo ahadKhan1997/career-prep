@@ -64,6 +64,12 @@ export function render(el, vm, actions) {
         h('span', { class: 'task__title' }, task.title)
       ),
       h('span', { class: 'task__meta' }, `${task.track} · ${task.block}`),
+      actions?.onOpenTask && h('button', {
+        type: 'button',
+        class: 'task__more',
+        attrs: { 'aria-label': `Details for ${task.title}`, title: 'Details' },
+        on: { click: () => actions.onOpenTask(task.taskId) },
+      }, 'Details'),
       isSaving ? h('span', { class: 'task__state' }, 'saving…') : null
     );
 

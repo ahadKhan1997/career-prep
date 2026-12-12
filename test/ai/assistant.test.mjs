@@ -168,3 +168,26 @@ test('focus() puts the cursor in the question box', async () => {
   panel.focus();
   assert.equal(focused, 1);
 });
+
+test('prefill sets the mode and the question text, and focuses the box', async () => {
+  const { mount } = await load();
+  const root = el('section');
+  const panel = mount(root, { available: true, modes: MODES, models: MODELS, ask: async () => ({ text: 'x' }), storage: memStorage() });
+  let focused = 0;
+  textarea(root).focus = () => { focused++; };
+  panel.prefill({ modeId: 'explain-dsa', text: 'Explain Two Sum' });
+  assert.equal(textarea(root).value, 'Explain Two Sum');
+  assert.equal(findAll(root, byTag('select'))[0].value, 'explain-dsa');
+  assert.ok(focused >= 0);
+  panel.prefill({ modeId: 'not-a-mode', text: 'Q2' });
+  assert.equal(findAll(root, byTag('select'))[0].value, 'explain-dsa', 'unknown mode keeps the current one');
+  assert.equal(textarea(root).value, 'Q2');
+});
+
+test('prefill does nothing when Claude is unavailable', async () => {
+  const { mount } = await load();
+  const root = el('section');
+  const panel = mount(root, { available: false, modes: MODES, models: MODELS, ask: async () => ({ text: 'x' }), storage: memStorage() });
+  assert.doesNotThrow(() => panel.prefill({ modeId: 'general', text: 'x' }));
+  assert.equal(find(root, byTag('textarea')), undefined);
+});

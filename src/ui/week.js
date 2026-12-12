@@ -56,7 +56,9 @@ export function render(el, vm, actions) {
           attrs: { 'aria-label': `${block.start}–${block.end} ${block.title}` },
         },
           h('span', { class: 'block__time' }, `${block.start}–${block.end}`),
-          h('span', { class: 'block__title' }, block.title),
+          block.taskId && actions?.onOpenTask
+            ? h('button', { type: 'button', class: 'block__title block__open', attrs: { 'aria-label': `Details for ${block.title}` }, on: { click: () => actions.onOpenTask(block.taskId) } }, block.title)
+            : h('span', { class: 'block__title' }, block.title),
           block.bonus && h('span', { class: 'block__tag' }, 'bonus')
         );
         return blockContent;

@@ -44,6 +44,7 @@ import * as jobs from './ui/jobs.js';
 import { screenFromHash, pinnedDate } from './screens.js';
 import * as assistant from './ui/assistant.js';
 import * as chatDock from './ui/chatDock.js';
+import * as taskDetailView from './ui/taskDetail.js';
 import { loadModes, fetchMode, buildPrompt } from './ai/modes.js';
 import { claudeChat } from './ai/claudeChat.js';
 import { sheetTools } from './ai/tools.js';
@@ -69,6 +70,7 @@ const PANELS = {
   news: [news, 'news'],
   shiftForm: [shiftForm, 'shift'],
   jobs: [jobs, 'jobs'],
+  detail: [taskDetailView, 'detail'],
 };
 
 // Shows one screen (tab) at a time, driven by the URL hash.
@@ -99,7 +101,7 @@ async function boot() {
     const pinned = pinnedDate(location.hash) ?? queryDate;
     return pinned ? new Date(`${pinned}T12:00:00Z`) : new Date();
   };
-  const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null, weekOffset: 0 };
+  const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null, weekOffset: 0, openTask: null };
 
   let client = null;
   if (useMock) {
@@ -162,7 +164,22 @@ async function boot() {
     },
   });
 
+  // The chat panel, once mounted: lets a task's detail card hand a question to Claude.
+  const chatApi = { openWith() {} };
   const actions = {
+    onOpenTask(taskId) {
+      state.openTask = taskId;
+      render();
+    },
+    onCloseTask() {
+      state.openTask = null;
+      render();
+    },
+    onAskAbout(vm) {
+      state.openTask = null;
+      render();
+      chatApi.openWith(taskDetailView.askPrompt(vm));
+    },
     onWeekOffset(n) {
       state.weekOffset = n === 1 ? 1 : 0;
       render();
@@ -185,8 +202,8 @@ async function boot() {
   };
 
   showScreen();
-  window.addEventListener('hashchange', () => { showScreen(); render(); });
-  mountAssistant({ client, getAll: () => state.all, today: () => todayIso(now()), onChanged: () => load().then(render) });
+  window.addEventListener('hashchange', () => { state.openTask = null; showScreen(); render(); });
+  mountAssistant({ client, getAll: () => state.all, today: () => todayIso(now()), onChanged: () => load().then(render), chatApi });
   render();
   await load();
   render();
@@ -200,7 +217,7 @@ async function boot() {
 // tab is open, and in the floating chat window (bottom-right) on every other tab, so the
 // conversation follows you while you work. It says "Claude isn't available here" when the
 // page can't use Claude (served outside a Claude viewer, or the viewer said no).
-async function mountAssistant({ client, getAll, today, onChanged }) {
+async function mountAssistant({ client, getAll, today, onChanged, chatApi = {} }) {
   const section = document.getElementById('assistant');
   if (!section) return;
   const chat = Object.assign(document.createElement('div'), { className: 'assistant' });
@@ -219,6 +236,12 @@ async function mountAssistant({ client, getAll, today, onChanged }) {
   };
   place();
   window.addEventListener('hashchange', place);
+  // From a task's detail card: open the chat (the floating window, or the Ask tab if that's
+  // where he is) with the question typed in, ready to edit or send.
+  chatApi.openWith = (prompt) => {
+    if (screenFromHash(location.hash) !== 'ask') dock.open();
+    panel?.prefill(prompt);
+  };
 
   let storage = null;
   try { storage = window.localStorage; } catch { /* blocked */ }

@@ -36,7 +36,29 @@ const emptyWorkbook = () => {
 const rowsOf = (all, tab) => all[tab]?.rows ?? [];
 const statusRank = { 'In progress': 0, 'To do': 1, Done: 2, Skipped: 3 };
 
-export function buildViewModels(workbook, { now, source, readOnly, saving, reason, shiftStatus, weekOffset = 0 }) {
+/** One task's detail card: the plan row joined with its topic item (link, difficulty, companies…). */
+export function taskDetail(all, taskId) {
+  const row = (all?.['Weekly Plan']?.rows ?? []).find((r) => r.task_id === taskId);
+  if (!row) return null;
+  const item = row.item_tab && row.item_id ? (all[row.item_tab]?.rows ?? []).find((r) => r.id === row.item_id) : null;
+  return {
+    taskId: row.task_id,
+    title: row.title,
+    track: row.track,
+    date: parseDate(row.date) ?? '',
+    block: row.block,
+    estMin: Number(row.est_min) || 0,
+    status: row.status || 'To do',
+    itemTab: item ? row.item_tab : '',
+    category: item?.category ?? '',
+    difficulty: item?.difficulty ?? '',
+    link: item?.link ?? '',
+    companies: item?.companies ?? '',
+    notes: item?.notes ?? '',
+  };
+}
+
+export function buildViewModels(workbook, { now, source, readOnly, saving, reason, shiftStatus, weekOffset = 0, openTask = null }) {
   const all = workbook ?? emptyWorkbook();
   const today = todayIso(now, TZ);
   const plan = rowsOf(all, 'Weekly Plan');
@@ -75,6 +97,7 @@ export function buildViewModels(workbook, { now, source, readOnly, saving, reaso
     tasks: todayVm,
     jobs: { title: 'Job applications', url: JOBS_URL },
     week: { ...shownWeek, today, offset },
+    detail: openTask ? taskDetail(all, openTask) : null,
     progress: {
       tracks,
       dsa: dsaBreakdown(rowsOf(all, 'DSA')),
