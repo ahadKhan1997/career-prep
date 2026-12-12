@@ -37,3 +37,8 @@
 - **Week picked:** the first Monday after the run date (`plan_week.mjs` without `--week`). A Sunday run plans the next day's week; running it by hand mid-week plans the following week.
 - **Prerequisites (done 12 Dec 2026):** GitHub connected on claude.ai, and the Claude GitHub app installed with access to `career-prep`.
 - **Change or delete:** edit or pause it at the link above. Deleting is only possible in the claude.ai UI.
+
+### Test run, 12 Dec 2026 (session `cse_017yHuRxLRUySbWRek7WVEGc`)
+- Read all 15 tabs through the Sheets connector and ran `plan_week.mjs`, which picked the 14 Dec week because the run was on a Saturday. It rewrote the 16 seeded "To do" rows in place, appended 1 row, and set `last_replan` = 2026-12-12. I checked the Sheet afterwards: 17 rows, 870 of 870 non-bonus minutes and 210 bonus minutes. No Weekly Review row was written, because there was no earlier week. A push notification was sent.
+- **News: 0 rows.** The Default cloud environment's network allowlist blocks news sites (thehackernews.com didn't resolve), and the run correctly refused to add unverified rows. To fix it, give the environment network access to news sites in its settings on claude.ai/code.
+- The cloud run can't save connector results to disk, so it rebuilt `snapshot.json` by retyping the values it read. That worked here, but on a large Sheet a mistyped title could slip into the plan.
