@@ -42,3 +42,8 @@
 - Read all 15 tabs through the Sheets connector and ran `plan_week.mjs`, which picked the 14 Dec week because the run was on a Saturday. It rewrote the 16 seeded "To do" rows in place, appended 1 row, and set `last_replan` = 2026-12-12. I checked the Sheet afterwards: 17 rows, 870 of 870 non-bonus minutes and 210 bonus minutes. No Weekly Review row was written, because there was no earlier week. A push notification was sent.
 - **News: 0 rows.** The Default cloud environment's network allowlist blocks news sites (thehackernews.com didn't resolve), and the run correctly refused to add unverified rows. To fix it, give the environment network access to news sites in its settings on claude.ai/code.
 - The cloud run can't save connector results to disk, so it rebuilt `snapshot.json` by retyping the values it read. That worked here, but on a large Sheet a mistyped title could slip into the plan.
+
+### Rerun, 12 Dec 2026 (session `cse_017yHuRwK5M4zKWLakHWBUEa`)
+- News: still 0 rows. thehackernews.com and www.esecurityplanet.com still don't resolve, so the environment's network access hasn't been widened yet.
+- Bug found: the run left the existing Weekly Plan rows out of its retyped snapshot, so its plan would have appended the 17 rows a second time. The run noticed and wrote nothing. Fixed: `plan_week.mjs` now refuses a snapshot with a missing tab or header and prints the rows it read per tab. SKILL.md requires those counts to match the `get_values` results before anything is written.
+- The run flagged a shop shift on 12 Dec in `Part-time` while `parttime_status` is `none`.

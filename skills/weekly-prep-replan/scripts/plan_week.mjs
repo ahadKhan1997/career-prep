@@ -367,8 +367,14 @@ export function applyWrites(snapshot, { updates = [], appends = [] }) {
 }
 
 // ---------------------------------------------------------------- main entry
+export const REQUIRED_TABS = ['Settings', 'Weekly Plan', 'DSA', 'System Design', 'OOP & LLD', 'Computer Networks', 'Cloud', 'Cyber Security', 'Cyber News', 'GenAI & Trends', 'MSc', 'Part-time', 'Networking (People)', 'Companies', 'Weekly Review'];
+
 export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
   if (!parseDate(weekStart) || dayName(weekStart) !== 'Mon') throw new Error(`weekStart must be a Monday (YYYY-MM-DD), got ${weekStart}`);
+  // An incomplete snapshot is dangerous: a missing Weekly Plan, for one, makes the week look empty and its rows get appended twice.
+  const missing = REQUIRED_TABS.filter((t) => !Array.isArray(snapshot[t]) || !Array.isArray(snapshot[t][0]) || snapshot[t][0].length === 0);
+  if (missing.length) throw new Error(`Snapshot is missing tabs or their header rows: ${missing.join(', ')}. Copy every tab exactly as get_values returned it.`);
+  const rowCounts = Object.fromEntries(REQUIRED_TABS.map((t) => [t, tab(snapshot, t).rows.length]));
   const st = settingsOf(snapshot);
   const phase = phaseFor(weekStart, st);
   const notes = [];
@@ -377,7 +383,7 @@ export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
   if (phase.number === 5) {
     notes.push(`The plan finished on ${st.maintenanceEnd}; nothing new to schedule.`);
     const review = reviewOf(snapshot, prevWeek, []);
-    return { weekStart, phase, budgetMin: 0, plannedMin: 0, bonusMin: 0, rows: [], review, notes, writes: planWrites(snapshot, weekStart, [], review, today) };
+    return { weekStart, phase, budgetMin: 0, plannedMin: 0, bonusMin: 0, rows: [], review, notes, rowCounts, writes: planWrites(snapshot, weekStart, [], review, today) };
   }
 
   let budget = phase.number === 4 ? Math.round(st.maintenanceHours * 60) : Math.round(st.hours * 60);
@@ -423,7 +429,7 @@ export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
   const plannedMin = rows.filter((r) => r.bonus !== 'TRUE').reduce((s, r) => s + +r.est_min, 0);
   const bonusMin = rows.filter((r) => r.bonus === 'TRUE').reduce((s, r) => s + +r.est_min, 0);
   const review = reviewOf(snapshot, prevWeek, notes);
-  return { weekStart, phase, budgetMin: budget, plannedMin, bonusMin, rows, review, notes, freeMin, writes: planWrites(snapshot, weekStart, rows, review, today) };
+  return { weekStart, phase, budgetMin: budget, plannedMin, bonusMin, rows, review, notes, freeMin, rowCounts, writes: planWrites(snapshot, weekStart, rows, review, today) };
 }
 
 // ---------------------------------------------------------------- CLI
@@ -442,5 +448,5 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '
   const out = planWeek(JSON.parse(readFileSync(args.snapshot, 'utf8')), { weekStart: args.week ?? nextMonday(today), today });
   const json = JSON.stringify(out, null, 1);
   if (args.out) writeFileSync(args.out, json + '\n');
-  console.log(args.out ? `Planned ${out.rows.length} rows (${out.plannedMin}/${out.budgetMin} min, bonus ${out.bonusMin}) for ${out.weekStart}; wrote ${args.out}` : json);
+  console.log(args.out ? `Planned ${out.rows.length} rows (${out.plannedMin}/${out.budgetMin} min, bonus ${out.bonusMin}) for ${out.weekStart}; wrote ${args.out}\nRows read per tab (check against get_values before writing): ${JSON.stringify(out.rowCounts)}` : json);
 }

@@ -19,6 +19,8 @@ Read every tab with `get_values` (range = the tab name, quoted if it has spaces,
 
 Save them as one JSON object, `{"<tab name>": values}`, with values exactly as returned (header row first), to a scratch file `snapshot.json`.
 
+Copy every row of every tab, not a summary, and don't rebuild rows from memory or with generator code. The planner decides what to rewrite from what it sees, so a Weekly Plan row left out gets appended again as a duplicate. If the connector's results can't be saved straight to a file, write them out in full.
+
 If he has told you something that changes a setting, write it to the Sheet first and mirror it in the snapshot, so the plan and the Sheet agree. Examples: he stopped or started part-time work (`Settings.parttime_status`: `none` / `employed`), new shifts (`Part-time` rows), or a new deadline (`MSc` row). Settings is a `key, value` tab; update the `value` cell on that key's row.
 
 ### 3. Run the planner
@@ -33,6 +35,8 @@ It applies the planning rules deterministically and prints a one-line summary. `
 - `writes`: the exact `update_values` / `append_values` calls.
 
 Prefer the script to planning by hand. It maps columns by header name and never overwrites past weeks (the dashboard's streak depends on them). It also keeps the budget arithmetic exact, and getting any of these wrong by eye is easy. If Node isn't available, apply "Rules the planner applies" below by hand and keep to the same row format and `task_id` scheme.
+
+**Before writing, check the counts.** The planner prints `Rows read per tab`, the data rows it saw in each tab. Compare them with the number of rows each `get_values` call returned, header excluded. If any differ, the snapshot is incomplete: rebuild it and rerun, and don't write anything until the counts match. The planner itself refuses a snapshot with a missing tab.
 
 Read the planned rows before writing. Things to catch:
 - a block he obviously can't do (for example during a shift he mentioned in chat but hasn't entered);

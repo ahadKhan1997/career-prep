@@ -246,3 +246,20 @@ test('behind-pace flags: one short note at full budget, none in a deliberately r
   const msc = planWeek(snapshot('msc-deadline-halves-budget'), { weekStart: WEEK, today: TODAY });
   assert.equal(msc.notes.filter((n) => /behind|items left/i.test(n)).length, 0, msc.notes.join(' | '));
 });
+
+test('refuses a snapshot missing a tab (a Weekly Plan left out would duplicate the week)', () => {
+  const snap = snapshot('normal-week-sixty-percent');
+  delete snap['Weekly Plan'];
+  assert.throws(() => planWeek(snap, { weekStart: WEEK, today: TODAY }), /Weekly Plan/);
+  const noHeader = snapshot('normal-week-sixty-percent');
+  noHeader.DSA = [];
+  assert.throws(() => planWeek(noHeader, { weekStart: WEEK, today: TODAY }), /DSA/);
+});
+
+test('reports data-row counts per tab so the run can compare them with what it read', () => {
+  const snap = snapshot('normal-week-sixty-percent');
+  const out = planWeek(snap, { weekStart: WEEK, today: TODAY });
+  assert.equal(out.rowCounts['Weekly Plan'], 16);
+  assert.equal(out.rowCounts.DSA, snap.DSA.length - 1);
+  assert.equal(out.rowCounts.MSc, 0);
+});
