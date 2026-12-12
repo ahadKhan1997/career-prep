@@ -50,6 +50,19 @@ test('buildViewModels: header, today and week', () => {
   assert.equal(vm.week.days[0].date, '2026-12-14');
 });
 
+test('buildViewModels: weekOffset 1 shows next week in the week panel only', () => {
+  const vm = buildViewModels(all(), { now, source: 'live', readOnly: false, saving: new Set(), reason: null, shiftStatus: null, weekOffset: 1 });
+  assert.equal(vm.week.offset, 1);
+  assert.equal(vm.week.days[0].date, '2026-12-21');
+  assert.equal(vm.week.days[6].date, '2026-12-27');
+  assert.equal(vm.week.today, '2026-12-15');
+  assert.equal(vm.today.empty, false, "today's card still reads this week");
+  assert.equal(vm.today.tasks.length, 1);
+  const now0 = buildViewModels(all(), { now, source: 'live', readOnly: false, saving: new Set(), reason: null, shiftStatus: null });
+  assert.equal(now0.week.offset, 0);
+  assert.equal(now0.week.days[0].date, '2026-12-14');
+});
+
 test('buildViewModels: progress stats, deadlines, news and trends', () => {
   const vm = buildViewModels(all(), { now, source: 'live', readOnly: false, saving: new Set(), reason: null, shiftStatus: null });
   assert.equal(vm.progress.stats.hoursDone, 1.5);

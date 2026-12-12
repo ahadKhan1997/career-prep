@@ -9,16 +9,26 @@ import { h, s, link, domainOf, clear } from './dom.js';
 export function render(el, vm, actions) {
   clear(el);
 
-  // Section Head
-  const sectionHead = h('div', { class: 'section-head' }, h('h2', { class: 'section-title' }, 'This week'));
-  el.append(sectionHead);
+  const next = vm.offset === 1;
+  const pick = (n) => () => { if (n !== (next ? 1 : 0)) actions?.onWeekOffset?.(n); };
+  const switchBtn = (label, n) => h('button', {
+    type: 'button',
+    class: ['week-switch__btn', (next ? 1 : 0) === n && 'is-active'],
+    attrs: { 'aria-pressed': String((next ? 1 : 0) === n) },
+    on: { click: pick(n) },
+  }, label);
+
+  // Section head: title plus the This week / Next week switch
+  el.append(h('div', { class: 'section-head' },
+    h('h2', { class: 'section-title' }, next ? 'Next week' : 'This week'),
+    h('div', { class: 'week-switch', attrs: { role: 'group', 'aria-label': 'Which week' } },
+      switchBtn('This week', 0), switchBtn('Next week', 1))));
 
   // Empty message if needed
   if (vm.empty) {
-    const emptyMessage = h('p', { class: 'week__empty' },
-      'No plan for this week yet. Last replan: ' + (vm.lastReplan || 'never') + '.'
-    );
-    el.append(emptyMessage);
+    el.append(h('p', { class: 'week__empty' }, next
+      ? "Next week's plan isn't made yet: the Sunday replan (19:40) creates it. Ask your Claude Project for a preview."
+      : 'No plan for this week yet. Last replan: ' + (vm.lastReplan || 'never') + '.'));
   }
 
   // Day Scroller

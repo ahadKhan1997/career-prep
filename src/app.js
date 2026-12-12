@@ -99,7 +99,7 @@ async function boot() {
     const pinned = pinnedDate(location.hash) ?? queryDate;
     return pinned ? new Date(`${pinned}T12:00:00Z`) : new Date();
   };
-  const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null };
+  const state = { all: null, source: useMock ? 'mock' : 'live', readOnly: false, reason: null, saving: new Set(), shiftStatus: null, weekOffset: 0 };
 
   let client = null;
   if (useMock) {
@@ -163,6 +163,10 @@ async function boot() {
   });
 
   const actions = {
+    onWeekOffset(n) {
+      state.weekOffset = n === 1 ? 1 : 0;
+      render();
+    },
     onToggle(taskId, status) {
       const row = findPlanRow(taskId);
       if (state.readOnly || !row) return render();

@@ -181,6 +181,10 @@ button, input { font: inherit; color: inherit; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .section-head:not(:first-child) { margin-top: 22px; }
 .section-title { font: 26px/1 var(--display); letter-spacing: 1px; }
+.week-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-pill); background: var(--card-2); }
+.week-switch__btn { min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.week-switch__btn:hover { color: var(--text); }
+.week-switch__btn.is-active { background: var(--accent); color: #fff; }
 .subhead { margin: 18px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .empty, .week__empty { color: var(--muted); }
 .week__empty { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--text); }

@@ -144,6 +144,33 @@ test('an empty week still shows the days and says "No plan for this week yet" wi
   assert.equal(findAll(root, byClass('day')).length, 7);
 });
 
+test('week has a This week / Next week switch that calls onWeekOffset', async () => {
+  const { render } = await load('week');
+  const root = el();
+  const picked = [];
+  render(root, weekVm({ offset: 0 }), { ...noop, onWeekOffset: (n) => picked.push(n) });
+  const btns = findAll(root, (n) => n.tagName === 'button' && byClass('week-switch__btn')(n));
+  assert.deepEqual(btns.map((b) => b.textContent), ['This week', 'Next week']);
+  assert.equal(btns[0].getAttribute('aria-pressed'), 'true');
+  assert.equal(btns[1].getAttribute('aria-pressed'), 'false');
+  btns[0].dispatch('click'); // already showing this week: nothing to do
+  btns[1].dispatch('click');
+  assert.deepEqual(picked, [1]);
+  render(root, weekVm({ offset: 1 }), { ...noop, onWeekOffset: (n) => picked.push(n) });
+  find(root, (n) => byClass('week-switch__btn')(n) && n.textContent === 'This week').dispatch('click');
+  assert.deepEqual(picked, [1, 0]);
+});
+
+test('next week: titled "Next week"; with no rows yet it says the Sunday replan makes it', async () => {
+  const { render } = await load('week');
+  const root = el();
+  render(root, weekVm({ offset: 1, empty: true }), noop);
+  assert.equal(find(root, byClass('section-title')).textContent, 'Next week');
+  assert.ok(root.textContent.includes('Sunday'), root.textContent);
+  assert.ok(!root.textContent.includes('No plan for this week yet'));
+  assert.equal(find(root, (n) => byClass('week-switch__btn')(n) && n.textContent === 'Next week').getAttribute('aria-pressed'), 'true');
+});
+
 // ---------- progress ----------
 test('progress shows each track with pct, DSA by category and difficulty, and stats', async () => {
   const { render } = await load('progress');

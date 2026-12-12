@@ -36,11 +36,14 @@ const emptyWorkbook = () => {
 const rowsOf = (all, tab) => all[tab]?.rows ?? [];
 const statusRank = { 'In progress': 0, 'To do': 1, Done: 2, Skipped: 3 };
 
-export function buildViewModels(workbook, { now, source, readOnly, saving, reason, shiftStatus }) {
+export function buildViewModels(workbook, { now, source, readOnly, saving, reason, shiftStatus, weekOffset = 0 }) {
   const all = workbook ?? emptyWorkbook();
   const today = todayIso(now, TZ);
   const plan = rowsOf(all, 'Weekly Plan');
   const grid = weekGrid(all, weekStartOf(today));
+  // The week panel can look one week ahead; today's cards always read this week.
+  const offset = weekOffset === 1 ? 1 : 0;
+  const shownWeek = offset ? weekGrid(all, new Date(utc(weekStartOf(today)) + 7 * DAY_MS).toISOString().slice(0, 10)) : grid;
   const phase = currentPhase(rowsOf(all, 'Settings'), today);
   const streakDays = streak(plan, today);
 
@@ -71,7 +74,7 @@ export function buildViewModels(workbook, { now, source, readOnly, saving, reaso
     focus: { ...todayVm, compact: true },
     tasks: todayVm,
     jobs: { title: 'Job applications', url: JOBS_URL },
-    week: { ...grid, today },
+    week: { ...shownWeek, today, offset },
     progress: {
       tracks,
       dsa: dsaBreakdown(rowsOf(all, 'DSA')),
