@@ -43,6 +43,7 @@ import * as shiftForm from './ui/shiftForm.js';
 import * as jobs from './ui/jobs.js';
 import { screenFromHash, pinnedDate } from './screens.js';
 import * as assistant from './ui/assistant.js';
+import * as chatDock from './ui/chatDock.js';
 import { loadModes, fetchMode, buildPrompt } from './ai/modes.js';
 import { claudeChat } from './ai/claudeChat.js';
 import { sheetTools } from './ai/tools.js';
@@ -190,18 +191,36 @@ async function boot() {
   });
 }
 
-// The "Ask Claude" panel. Mounted once; it shows "Claude isn't available here" when the page
-// can't use Claude (served outside a Claude viewer, or the viewer said no).
+// The "Ask Claude" chat. There is ONE chat panel: it sits in the full Ask tab when that
+// tab is open, and in the floating chat window (bottom-right) on every other tab, so the
+// conversation follows you while you work. It says "Claude isn't available here" when the
+// page can't use Claude (served outside a Claude viewer, or the viewer said no).
 async function mountAssistant({ client, getAll, today, onChanged }) {
-  const el = document.getElementById('assistant');
-  if (!el) return;
+  const section = document.getElementById('assistant');
+  if (!section) return;
+  const chat = Object.assign(document.createElement('div'), { className: 'assistant' });
+  let panel = null;
+
+  const dockRoot = document.createElement('div');
+  document.body.append(dockRoot);
+  const dock = chatDock.mountDock(dockRoot, {
+    onExpand: () => { location.hash = '#ask'; },
+    onOpen: () => { dock.body.append(chat); panel?.focus(); },
+  });
+  const place = () => {
+    const onAsk = screenFromHash(location.hash) === 'ask';
+    dock.setAvailable(!onAsk);
+    (onAsk ? section : dock.body).append(chat);
+  };
+  place();
+  window.addEventListener('hashchange', place);
+
   let storage = null;
   try { storage = window.localStorage; } catch { /* blocked */ }
-  const mountWith = (available, modes = [], ask = null) => assistant.mount(el, { available, modes, models: MODELS, ask, storage });
+  const mountWith = (available, modes = [], ask = null) => (panel = assistant.mount(chat, { available, modes, models: MODELS, ask, storage }));
 
-  let panel = null;
   if (!window.claude?.use) { mountWith(false); return; }
-  el.replaceChildren(Object.assign(document.createElement('p'), { className: 'assistant__off', textContent: 'Connecting to Claude…' }));
+  chat.replaceChildren(Object.assign(document.createElement('p'), { className: 'assistant__off', textContent: 'Connecting to Claude…' }));
   const [sample, modes] = await Promise.all([window.claude.use('sample').catch(() => null), loadModes(fetchMode)]);
   if (!sample || !modes.length) { mountWith(false); return; }
   const limits = await sample.limits().catch(() => null);
@@ -212,8 +231,7 @@ async function mountAssistant({ client, getAll, today, onChanged }) {
     const messages = buildPrompt({ mode, contextText: contextText(getAll(), today()), history, question });
     return claudeChat({ sample, model, effort, messages, tools, onText, signal });
   };
-  panel = mountWith(true, modes, ask);
-  return panel;
+  mountWith(true, modes, ask);
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && !globalThis.__SDE_NO_BOOT__) boot();

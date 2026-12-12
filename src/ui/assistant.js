@@ -57,7 +57,14 @@ export function mount(el, { available, modes, models, ask, storage }) {
     if (status) el.append(h('p', { class: 'assistant__status', attrs: { role: 'status' } }, status));
 
     const previous = box?.value ?? '';
-    box = h('textarea', { name: 'q', rows: 3, placeholder: 'Ask about a problem, a design, or your plan…', attrs: { 'aria-label': 'Your question' } });
+    box = h('textarea', {
+      name: 'q',
+      rows: 3,
+      placeholder: 'Ask about a problem, paste your code, or ask about a concept… (Ctrl+Enter to send)',
+      attrs: { 'aria-label': 'Your question' },
+      // Plain Enter keeps a newline (pasted code); Ctrl/Cmd+Enter sends.
+      on: { keydown: (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(box.value); } } },
+    });
     box.value = previous;
 
     el.append(h('form', { class: 'assistant__form', on: { submit: (e) => { e.preventDefault(); send(box.value); } } },
@@ -105,5 +112,8 @@ export function mount(el, { available, modes, models, ask, storage }) {
   }
 
   draw();
-  return { destroy() { controller?.abort(); clear(el); } };
+  return {
+    focus() { box?.focus?.(); },
+    destroy() { controller?.abort(); clear(el); },
+  };
 }

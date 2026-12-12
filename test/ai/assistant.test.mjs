@@ -141,3 +141,30 @@ test('each answer has a Copy button that copies its text', async () => {
   await tick();
   assert.deepEqual(copied, ['copy me']);
 });
+
+test('Ctrl+Enter (or Cmd+Enter) sends; plain Enter keeps a newline for pasted code', async () => {
+  const asked = [];
+  const root = await mounted(async (req) => { asked.push(req.question); return { text: 'ok', modelApplied: null }; });
+  textarea(root).value = 'def f():\n  pass';
+  const plain = textarea(root).dispatch('keydown', { key: 'Enter' });
+  assert.equal(plain.defaultPrevented, false);
+  assert.equal(asked.length, 0);
+  const ev = textarea(root).dispatch('keydown', { key: 'Enter', ctrlKey: true });
+  await tick(); await tick();
+  assert.equal(ev.defaultPrevented, true);
+  assert.deepEqual(asked, ['def f():\n  pass']);
+  textarea(root).value = 'again';
+  textarea(root).dispatch('keydown', { key: 'Enter', metaKey: true });
+  await tick(); await tick();
+  assert.equal(asked.length, 2);
+});
+
+test('focus() puts the cursor in the question box', async () => {
+  const { mount } = await load();
+  const root = el('section');
+  let focused = 0;
+  const panel = mount(root, { available: true, modes: MODES, models: MODELS, ask: async () => ({ text: 'x' }), storage: memStorage() });
+  textarea(root).focus = () => { focused++; };
+  panel.focus();
+  assert.equal(focused, 1);
+});
