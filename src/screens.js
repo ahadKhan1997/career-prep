@@ -6,6 +6,7 @@ export const SCREENS = [
   { id: 'news', label: 'News', panels: ['news'] },
   { id: 'deadlines', label: 'Deadlines', panels: ['deadlines'] },
   { id: 'jobs', label: 'Jobs', panels: ['jobs'] },
+  { id: 'ask', label: 'Ask Claude', panels: ['assistant'] },
 ];
 
 // '#tasks' or '#tasks-2026-12-14' (a tab plus a pinned "today", for testing a given day).

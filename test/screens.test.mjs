@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SCREENS, screenFromHash, panelsFor, pinnedDate } from '../src/screens.js';
 
 test('five screens in tab order', () => {
-  assert.deepEqual(SCREENS.map((s) => s.id), ['home', 'tasks', 'news', 'deadlines', 'jobs']);
+  assert.deepEqual(SCREENS.map((s) => s.id), ['home', 'tasks', 'news', 'deadlines', 'jobs', 'ask']);
   assert.ok(SCREENS.every((s) => typeof s.label === 'string' && s.label));
 });
 
@@ -22,6 +22,7 @@ test('each screen shows the panels asked for', () => {
   assert.deepEqual(panelsFor('news'), ['news']);
   assert.deepEqual(panelsFor('deadlines'), ['deadlines']);
   assert.deepEqual(panelsFor('jobs'), ['jobs']);
+  assert.deepEqual(panelsFor('ask'), ['assistant']);
 });
 
 test('a hash like #tasks-2026-12-14 opens that tab and pins "today" (live page gets only the hash)', () => {

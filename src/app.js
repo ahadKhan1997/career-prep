@@ -42,8 +42,20 @@ import * as news from './ui/news.js';
 import * as shiftForm from './ui/shiftForm.js';
 import * as jobs from './ui/jobs.js';
 import { screenFromHash, pinnedDate } from './screens.js';
+import * as assistant from './ui/assistant.js';
+import { loadModes, fetchMode, buildPrompt } from './ai/modes.js';
+import { claudeChat } from './ai/claudeChat.js';
+import { sheetTools } from './ai/tools.js';
+import { contextText } from './ai/context.js';
 
 const CACHE_KEY = 'sde-prep:last-workbook';
+// The assistant's model picker. '' = the default tier; a named model falls back to it if unusable.
+const MODELS = [
+  { id: '', label: 'Default' },
+  { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5' },
+  { id: 'claude-opus-5-5', label: 'Opus 5.5' },
+  { id: 'claude-haiku-5-5', label: 'Haiku 5.5' },
+];
 // view-model key -> [view module, element id]
 const PANELS = {
   header: [header, 'header'],
@@ -62,7 +74,7 @@ const PANELS = {
 function showScreen() {
   const id = screenFromHash(location.hash);
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.dataset.screen !== id;
-  for (const a of document.querySelectorAll('.rail__icon')) {
+  for (const a of document.querySelectorAll('.rail__icon, .rail__assistant')) {
     const on = a.dataset.screen === id;
     a.classList.toggle('is-active', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -168,6 +180,7 @@ async function boot() {
 
   showScreen();
   window.addEventListener('hashchange', () => { showScreen(); render(); });
+  mountAssistant({ client, getAll: () => state.all, today: () => todayIso(now()), onChanged: () => load().then(render) });
   render();
   await load();
   render();
@@ -175,6 +188,32 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.saving.size === 0) load().then(render);
   });
+}
+
+// The "Ask Claude" panel. Mounted once; it shows "Claude isn't available here" when the page
+// can't use Claude (served outside a Claude viewer, or the viewer said no).
+async function mountAssistant({ client, getAll, today, onChanged }) {
+  const el = document.getElementById('assistant');
+  if (!el) return;
+  let storage = null;
+  try { storage = window.localStorage; } catch { /* blocked */ }
+  const mountWith = (available, modes = [], ask = null) => assistant.mount(el, { available, modes, models: MODELS, ask, storage });
+
+  let panel = null;
+  if (!window.claude?.use) { mountWith(false); return; }
+  el.replaceChildren(Object.assign(document.createElement('p'), { className: 'assistant__off', textContent: 'Connecting to Claude…' }));
+  const [sample, modes] = await Promise.all([window.claude.use('sample').catch(() => null), loadModes(fetchMode)]);
+  if (!sample || !modes.length) { mountWith(false); return; }
+  const limits = await sample.limits().catch(() => null);
+  const tools = limits?.tools && client ? sheetTools({ client, getAll, today, onChanged }) : [];
+
+  const ask = ({ question, modeId, model, effort, history, onText, signal }) => {
+    const mode = modes.find((m) => m.id === modeId) ?? modes[0];
+    const messages = buildPrompt({ mode, contextText: contextText(getAll(), today()), history, question });
+    return claudeChat({ sample, model, effort, messages, tools, onText, signal });
+  };
+  panel = mountWith(true, modes, ask);
+  return panel;
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && !globalThis.__SDE_NO_BOOT__) boot();
