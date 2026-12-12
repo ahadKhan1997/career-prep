@@ -514,7 +514,8 @@ a.rail__assistant:hover, a.rail__assistant.is-active { background: var(--accent)
   .chat-fab { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); min-height: 48px; }
   .chat-fab__text { display: none; }
   .chat-fab { padding: 0 14px; }
-  .chat-dock { inset: 0; width: auto; height: auto; border-radius: 0; z-index: 40; }
+  /* phones: still a floating window above the button, never full screen */
+  .chat-dock { left: 10px; right: 10px; bottom: calc(154px + env(safe-area-inset-bottom)); width: auto; height: min(62vh, 540px); }
   .grid { gap: 14px; }
   .grid > * { grid-column: 1 / -1 !important; }
   .hero { min-height: 260px; padding: 24px 20px 84px; }
