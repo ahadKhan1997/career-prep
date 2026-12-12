@@ -12,7 +12,7 @@ Ahad is preparing for SDE interviews (target 22 Aug 2027) alongside an MSc and p
 ## Steps
 
 ### 1. Pick the week
-Plan the Monday after today, unless he names a week. A Sunday-evening run plans the coming Monday. If he's replanning the current week mid-week ("I'm swamped"), use this week's Monday. The script then rewrites that week's rows in place, so tell him ticks on rows it rewrites are lost and keep his Done items out of the new list (see "Mid-week replans").
+Plan the Monday after today, unless he names a week. A Sunday-evening run plans the coming Monday. If he's replanning the current week mid-week ("I'm swamped"), use this week's Monday and today's date: ticked rows are kept as they are, and only the unticked rows from today on are rebuilt (see "Mid-week replans").
 
 ### 2. Snapshot the Sheet
 Read every tab with `get_values` (range = the tab name, quoted if it has spaces, for example `'Weekly Plan'`). Tabs: Settings, Weekly Plan, DSA, System Design, OOP & LLD, Computer Networks, Cloud, Cyber Security, Cyber News, GenAI & Trends, MSc, Part-time, Networking (People), Companies, Weekly Review.
@@ -100,7 +100,7 @@ Keep it short: it arrives as a phone notification.
 ## Mid-week replans
 When he's swamped mid-week, rows he already ticked Done must survive. Two options:
 - Plan the *next* week as usual and leave this week alone. This is the usual answer; tell him what to drop this week instead.
-- If he wants this week rebuilt, set the Done rows' items to Done in their topic tabs in the snapshot (the dashboard already does this when he ticks). Then rerun with this week's Monday. Done items aren't planned again; only the unfinished ones are.
+- If he wants this week rebuilt, rerun with this week's Monday and `--today` set to today. Ticked rows stay kept exactly as they are and their minutes count toward the budget; their items and the weekly fixed tasks (news digest, networking, review) aren't added again; nothing is planned on days already gone. The unticked rows get new task ids, so a dashboard still showing the old plan says "This task changed, refresh" instead of ticking the wrong row. Don't edit the snapshot by hand.
 
 ## Setting MSc dates and breaks
 When he pastes an assessment schedule, append rows to `MSc` (`module, assessment, type, due_date, weight, status`). Use `due_date` as YYYY-MM-DD and set `status` to `To do`.

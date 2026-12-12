@@ -133,9 +133,10 @@ async function boot() {
       if (!useMock) writeCache(state.all);
       state.readOnly = false;
       state.source = useMock ? 'mock' : 'live';
-      if (state.reason === 'unavailable' || state.reason === 'error') state.reason = null;
+      if (state.reason === 'unavailable' || state.reason === 'read' || state.reason === 'error') state.reason = null;
     } catch (e) {
-      goOffline(e?.reason === 'unavailable' ? 'unavailable' : 'error');
+      // A failed read is not a failed save: say the data is read-only.
+      goOffline(e?.reason === 'unavailable' ? 'unavailable' : 'read');
     }
   };
 

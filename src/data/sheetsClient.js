@@ -63,12 +63,16 @@ export function createSheetsClient({ mcp, spreadsheetId }) {
         const row = plan.rows.find((r) => r.task_id === taskId);
         if (!row) return { ok: false, reason: 'missing' };
         await write('Weekly Plan', plan.headers, 'status', row.rowNumber, status);
-        if (status === 'Done' && row.item_tab && row.item_id) {
+        // The topic item follows its first-time task: Done sets it done today, unticking
+        // ("To do") undoes that. A "Revisit:" row never touches it, so the original solve
+        // date (which drives the +7/+21 revisits) is kept.
+        const linked = row.item_tab && row.item_id && !/^revisit:/i.test(String(row.title).trim());
+        if (linked && (status === 'Done' || status === 'To do')) {
           const topic = await readTab(row.item_tab);
           const item = topic.rows.find((r) => r.id === row.item_id);
           if (item) {
-            await write(row.item_tab, topic.headers, 'status', item.rowNumber, 'Done');
-            await write(row.item_tab, topic.headers, 'date_done', item.rowNumber, today);
+            await write(row.item_tab, topic.headers, 'status', item.rowNumber, status);
+            await write(row.item_tab, topic.headers, 'date_done', item.rowNumber, status === 'Done' ? today : '');
           }
         }
         return { ok: true };

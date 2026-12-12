@@ -13,7 +13,8 @@ export function rowsToObjects(values) {
 
   const headerRow = values[0];
   // Headers are derived from the first row, only considering non-empty strings
-  const headers = headerRow.filter(cell => typeof cell === 'string' && cell.trim() !== '');
+  // Keep each header's column position; a blank header cell is skipped, never shifts the rest.
+  const headers = headerRow.map((cell) => (typeof cell === 'string' ? cell.trim() : String(cell ?? '').trim()));
   const results = [];
 
   for (let i = 1; i < values.length; i++) {
@@ -46,6 +47,7 @@ export function rowsToObjects(values) {
     // Map data fields based on available headers
     for (let j = 0; j < headers.length; j++) {
       const header = headers[j];
+      if (!header) continue;
       let value = rowData[j];
       
       // Handle null/undefined

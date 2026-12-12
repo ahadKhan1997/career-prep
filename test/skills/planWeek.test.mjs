@@ -263,3 +263,43 @@ test('reports data-row counts per tab so the run can compare them with what it r
   assert.equal(out.rowCounts.DSA, snap.DSA.length - 1);
   assert.equal(out.rowCounts.MSc, 0);
 });
+
+// Week planned, Mon-Tue all ticked, replanned on Wednesday (the reviewer's repro).
+function midWeekReplan() {
+  const snap0 = snapshot('normal-week-sixty-percent');
+  const week = applyWrites(snap0, planWeek(snap0, { weekStart: WEEK, today: TODAY }).writes);
+  const [h] = week['Weekly Plan'];
+  const c = (n) => h.indexOf(n);
+  const mine = () => week['Weekly Plan'].slice(1).filter((r) => r[c('week_start')] === WEEK);
+  const before = mine().map((r) => ({ id: r[c('task_id')], title: r[c('title')] }));
+  for (const r of mine()) if (r[c('date')] <= '2026-12-22') r[c('status')] = 'Done';
+  const out = planWeek(week, { weekStart: WEEK, today: '2026-12-23' });
+  const after = applyWrites(week, out.writes)['Weekly Plan'].slice(1).filter((r) => r[c('week_start')] === WEEK && r[c('task_id')]);
+  return { out, before, after, c };
+}
+
+test('mid-week replan never reuses a task_id for a different task (review I1)', () => {
+  const { out, before } = midWeekReplan();
+  const oldTitle = new Map(before.map((b) => [b.id, b.title]));
+  for (const r of out.rows) {
+    assert.ok(!oldTitle.has(r.task_id) || oldTitle.get(r.task_id) === r.title,
+      `${r.task_id} was "${oldTitle.get(r.task_id)}", now "${r.title}"`);
+  }
+});
+
+test('mid-week replan does not add the weekly fixed tasks again when they are already kept (review M1)', () => {
+  const { after, c } = midWeekReplan();
+  const titles = after.map((r) => r[c('title')]);
+  for (const t of ["Read this week's cyber news digest", 'Weekly review: tick off, note blockers']) {
+    assert.ok(titles.filter((x) => x === t).length <= 1, `${t} appears ${titles.filter((x) => x === t).length} times`);
+  }
+  const concepts = after.filter((r) => r[c('track')] === 'Cyber Security' && r[c('item_id')]);
+  assert.ok(concepts.length <= 1, `cyber concepts: ${concepts.map((r) => r[c('title')])}`);
+});
+
+test('SKILL.md describes mid-week replans the way the planner now works (review: stale docs)', () => {
+  const skill = readFileSync(new URL('../../skills/weekly-prep-replan/SKILL.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(skill, /ticks on rows it rewrites are lost/);
+  assert.doesNotMatch(skill, /set the Done rows' items to Done in their topic tabs in the snapshot/);
+  assert.match(skill, /ticked rows (are|stay) kept/i);
+});

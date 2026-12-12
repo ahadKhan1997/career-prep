@@ -98,3 +98,11 @@ test('todayIso uses the Europe/Dublin calendar day', () => {
   // Irish summer time (UTC+1): 23:30Z on 30 June is already 1 July in Dublin.
   assert.equal(todayIso(new Date('2027-06-30T23:30:00Z')), '2027-07-01');
 });
+
+test('a blank header cell does not shift the columns after it (review I2)', () => {
+  const out = rowsToObjects([['task_id', '', 'status', 'date'], ['t1', 'my note', 'Done', '03/04/2027']]);
+  assert.equal(out[0].task_id, 't1');
+  assert.equal(out[0].status, 'Done');
+  assert.equal(out[0].date, '03/04/2027');
+  assert.ok(!('' in out[0]));
+});

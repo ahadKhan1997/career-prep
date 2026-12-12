@@ -139,9 +139,16 @@ function revisitsFor(snapshot, weekStart, used, { maxConfidence = 2, maintenance
 }
 
 // ---------------------------------------------------------------- the week's task list
-function buildTasks(snapshot, st, phase, weekStart, budget, notes, used = new Set()) {
+function buildTasks(snapshot, st, phase, weekStart, budget, notes, used = new Set(), kept = []) {
   const fixed = [];
-  const fx = (track, title, est, extra = {}) => fixed.push({ track, item_tab: '', item_id: '', title, est, ...extra });
+  // A mid-week replan keeps ticked rows: don't add a weekly task again if one is already kept.
+  const keptTitles = new Set(kept.map((r) => r.title));
+  const ONCE_PER_WEEK = new Set(['Professional Networking', 'Review']);
+  const keptTracks = new Set(kept.map((r) => r.track));
+  const fx = (track, title, est, extra = {}) => {
+    if (keptTitles.has(title) || (ONCE_PER_WEEK.has(track) && keptTracks.has(track))) return;
+    fixed.push({ track, item_tab: '', item_id: '', title, est, ...extra });
+  };
 
   if (phase.number === 4) {
     const tasks = [];
@@ -158,7 +165,8 @@ function buildTasks(snapshot, st, phase, weekStart, budget, notes, used = new Se
   }
 
   // Every week, every phase: a cyber concept plus the news digest, networking, one review.
-  const cyber = makeSource(snapshot, ['Cyber Security'], used).next();
+  const conceptKept = kept.some((r) => r.track === 'Cyber Security' && r.item_id);
+  const cyber = conceptKept ? null : makeSource(snapshot, ['Cyber Security'], used).next();
   if (cyber) fixed.push(cyber);
   fx('Cyber Security', "Read this week's cyber news digest", 30);
   const people = tab(snapshot, 'Networking (People)').rows.filter((p) => p.next_step && (!parseDate(p.next_date) || parseDate(p.next_date) <= addDays(weekStart, 6)));
@@ -398,7 +406,7 @@ export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
   const used = new Set(kept.filter((r) => r.item_id).map((r) => `${r.item_tab}/${r.item_id}`));
   const keptMin = kept.filter((r) => String(r.bonus).toUpperCase() !== 'TRUE').reduce((n, r) => n + (Number(r.est_min) || 0), 0);
   if (kept.length) notes.push(`Kept ${kept.length} rows already ticked this week (${keptMin} min counted in the budget).`);
-  const { main, bonus = [] } = buildTasks(snapshot, st, phase, weekStart, Math.max(0, budget - keptMin), notes, used);
+  const { main, bonus = [] } = buildTasks(snapshot, st, phase, weekStart, Math.max(0, budget - keptMin), notes, used, kept);
   const days = buildDays(snapshot, st, weekStart, notes, { today: kept.length || today > weekStart ? today : '', kept });
   const freeMin = Object.fromEntries(days.map((d) => [d.name, d.free.reduce((n, [a, b]) => n + b - a, 0)]));
   const scale = budget / FULL_BUDGET;
@@ -410,7 +418,11 @@ export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
 
   const all = [...a.placed, ...b.placed].sort((x, y) => x.date.localeCompare(y.date) || x.start - y.start);
   const id = weekStart.replace(/-/g, '');
-  const firstN = kept.reduce((n, r) => Math.max(n, Number(/-(\d+)$/.exec(r.task_id)?.[1]) || 0), 0) + 1;
+  // Number after every id this week has ever had (kept AND rewritten rows), so an id an open
+  // dashboard still shows can never come back meaning a different task: a stale tick then
+  // finds no row and says "This task changed, refresh" instead of ticking the wrong one.
+  const weekRows = tab(snapshot, 'Weekly Plan').rows.filter((r) => parseDate(r.week_start) === weekStart);
+  const firstN = weekRows.reduce((n, r) => Math.max(n, Number(/-(\d+)$/.exec(r.task_id)?.[1]) || 0), 0) + 1;
   const rows = all.map((t, i) => ({
     task_id: `w${id}-${firstN + i}`,
     week_start: weekStart,

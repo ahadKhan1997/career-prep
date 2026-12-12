@@ -121,6 +121,30 @@ for (const [name, make] of Object.entries(backends)) {
     assert.equal(cell(store, 'DSA', 'dsa-000', 'status'), 'To do');
   });
 
+  test(`${name}: unticking a linked task puts its topic item back to To do (review I3)`, async () => {
+    const store = makeStore();
+    const client = make(store);
+    await client.setTaskStatus('t1', 'Done', '2026-12-14');
+    const res = await client.setTaskStatus('t1', 'To do', '2026-12-15');
+    assert.deepEqual(res, { ok: true });
+    assert.equal(cell(store, 'Weekly Plan', 't1', 'status'), 'To do');
+    assert.equal(cell(store, 'DSA', 'dsa-001', 'status'), 'To do');
+    assert.equal(cell(store, 'DSA', 'dsa-001', 'date_done'), '');
+  });
+
+  test(`${name}: ticking or unticking a Revisit row never touches the solved problem (review I4)`, async () => {
+    const store = makeStore();
+    store.DSA[2] = topicRow({ id: 'dsa-001', title: 'Two Sum', status: 'Done', date_done: '2026-12-01', confidence: '2' });
+    store['Weekly Plan'].push(planRow({ task_id: 't3', title: 'Revisit: Two Sum', status: 'To do', item_tab: 'DSA', item_id: 'dsa-001' }));
+    const client = make(store);
+    assert.deepEqual(await client.setTaskStatus('t3', 'Done', '2026-12-08'), { ok: true });
+    assert.equal(cell(store, 'Weekly Plan', 't3', 'status'), 'Done');
+    assert.equal(cell(store, 'DSA', 'dsa-001', 'date_done'), '2026-12-01');
+    await client.setTaskStatus('t3', 'To do', '2026-12-08');
+    assert.equal(cell(store, 'DSA', 'dsa-001', 'status'), 'Done');
+    assert.equal(cell(store, 'DSA', 'dsa-001', 'date_done'), '2026-12-01');
+  });
+
   test(`${name}: a non-Done status leaves the topic row alone`, async () => {
     const store = makeStore();
     await make(store).setTaskStatus('t1', 'In progress', '2026-12-14');

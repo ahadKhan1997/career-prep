@@ -288,3 +288,10 @@ test('jobs never links a non-https url', async () => {
   render(root, { title: 'Job applications', url: 'javascript:alert(1)' }, noop);
   assert.deepEqual(findAll(root, byTag('a')), []);
 });
+
+test('banner: a failed read says the data is read-only, not that a save failed (review I5)', async () => {
+  const { bannerMessage } = await load('banner');
+  const msg = bannerMessage('read');
+  assert.match(msg, /read-only/);
+  assert.doesNotMatch(msg, /save/i);
+});
