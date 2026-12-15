@@ -238,7 +238,8 @@ test('mid-week replan keeps ticked rows, plans only from today on, and counts do
 });
 
 test('behind-pace flags: one short note at full budget, none in a deliberately reduced (MSc) week', () => {
-  const full = planWeek(snapshot('normal-week-sixty-percent'), { weekStart: WEEK, today: TODAY });
+  // A close target date makes DSA's pace impossible at a full budget.
+  const full = planWeek(setSetting(snapshot('normal-week-sixty-percent'), 'target_date', '2027-07-11'), { weekStart: WEEK, today: TODAY });
   const behind = full.notes.filter((n) => /behind/i.test(n));
   assert.equal(behind.length, 1, full.notes.join(' | '));
   assert.ok(behind[0].length <= 160, behind[0]);
@@ -302,4 +303,32 @@ test('SKILL.md describes mid-week replans the way the planner now works (review:
   assert.doesNotMatch(skill, /ticks on rows it rewrites are lost/);
   assert.doesNotMatch(skill, /set the Done rows' items to Done in their topic tabs in the snapshot/);
   assert.match(skill, /ticked rows (are|stay) kept/i);
+});
+
+test('phases 1-2 give SQL about an hour a week, items sized by difficulty, without going over budget', () => {
+  const out = planWeek(snapshot('normal-week-sixty-percent'), { weekStart: WEEK, today: TODAY });
+  const main = out.rows.filter((r) => r.bonus !== 'TRUE');
+  const sql = main.filter((r) => r.track === 'SQL');
+  assert.ok(sql.length >= 1, 'at least one SQL item');
+  const sqlMin = sql.reduce((s, r) => s + Number(r.est_min), 0);
+  assert.ok(sqlMin >= 30 && sqlMin <= 90, `SQL minutes ${sqlMin}`);
+  assert.equal(sql[0].item_id, 'sql-001', 'SQL starts from the first item');
+  assert.equal(sql[0].est_min, '30', 'Easy SQL items are 30 min');
+  assert.ok(out.plannedMin <= out.budgetMin);
+  assert.ok(main.some((r) => r.track === 'Computer Networks' || r.track === 'Cloud'), 'networks/cloud still weekly');
+});
+
+test('an empty SQL queue hands its hour back to the other lanes', () => {
+  const snap = snapshot('normal-week-sixty-percent');
+  const h = snap.SQL[0];
+  for (const r of snap.SQL.slice(1)) { while (r.length < h.length) r.push(''); r[h.indexOf('status')] = 'Done'; }
+  const out = planWeek(snap, { weekStart: WEEK, today: TODAY });
+  assert.ok(!out.rows.some((r) => r.track === 'SQL'));
+  assert.ok(out.plannedMin >= out.budgetMin - 30, `${out.plannedMin}/${out.budgetMin}`);
+});
+
+test('refuses a snapshot without the SQL tab', () => {
+  const snap = snapshot('normal-week-sixty-percent');
+  delete snap.SQL;
+  assert.throws(() => planWeek(snap, { weekStart: WEEK, today: TODAY }), /SQL/);
 });

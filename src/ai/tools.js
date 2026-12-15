@@ -21,7 +21,7 @@ export function sheetTools({ client, getAll, today, onChanged = () => {} }) {
     },
     {
       name: 'get_progress',
-      description: 'Returns progress per topic track (DSA, System Design, OOP & LLD, Computer Networks, Cloud, Cyber Security, GenAI & Trends): items done, total and percent.',
+      description: 'Returns progress per topic track (DSA, System Design, OOP & LLD, Computer Networks, Cloud, Cyber Security, GenAI & Trends, SQL): items done, total and percent.',
       async execute() {
         return { tracks: trackProgress(await workbook()) };
       },

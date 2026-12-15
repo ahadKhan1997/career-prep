@@ -89,7 +89,9 @@ function phaseFor(date, st) {
 
 // ---------------------------------------------------------------- items
 const EST = { 'System Design': 90, 'OOP & LLD': 90, 'Computer Networks': 60, Cloud: 90, 'GenAI & Trends': 90, 'Cyber Security': 30 };
-const estFor = (tabName, item) => (tabName === 'DSA' ? (item.difficulty === 'Hard' ? 90 : 60) : EST[tabName] ?? 60);
+const SQL_EST = { Easy: 30, Medium: 45, Hard: 60 };
+const estFor = (tabName, item) => (tabName === 'DSA' ? (item.difficulty === 'Hard' ? 90 : 60)
+  : tabName === 'SQL' ? SQL_EST[item.difficulty] ?? 45 : EST[tabName] ?? 60);
 
 function queueOf(snapshot, tabName) {
   const rows = tab(snapshot, tabName).rows.filter((r) => r.id && r.status !== 'Done' && r.status !== 'Skipped');
@@ -179,7 +181,9 @@ function buildTasks(snapshot, st, phase, weekStart, budget, notes, used = new Se
 
   const targets = phase.number === 3
     ? [['DSA', ['DSA'], 360], ['SD', ['System Design', 'OOP & LLD'], 150], ['NET', ['Computer Networks', 'Cloud'], 60], ['AI', ['GenAI & Trends'], 90]]
-    : [['DSA', ['DSA'], 300], ['SD', ['System Design', 'OOP & LLD'], 180], ['NET', ['Computer Networks', 'Cloud'], 150], ['AI', ['GenAI & Trends'], 90]];
+    // Phases 1-2: SQL gets 1 h, taken from networks/cloud (still one item a week, the pace that
+    // track needs). Once the SQL queue is empty, the top-up pass below hands that hour back.
+    : [['DSA', ['DSA'], 300], ['SD', ['System Design', 'OOP & LLD'], 180], ['NET', ['Computer Networks', 'Cloud'], 90], ['AI', ['GenAI & Trends'], 90], ['SQL', ['SQL'], 60]];
   const fixedMin = fixed.reduce((s, t) => s + t.est, 0);
   const variableFull = targets.reduce((s, t) => s + t[2], 0);
   const scale = Math.max(0, budget - fixedMin) / variableFull;
@@ -375,7 +379,7 @@ export function applyWrites(snapshot, { updates = [], appends = [] }) {
 }
 
 // ---------------------------------------------------------------- main entry
-export const REQUIRED_TABS = ['Settings', 'Weekly Plan', 'DSA', 'System Design', 'OOP & LLD', 'Computer Networks', 'Cloud', 'Cyber Security', 'Cyber News', 'GenAI & Trends', 'MSc', 'Part-time', 'Networking (People)', 'Companies', 'Weekly Review'];
+export const REQUIRED_TABS = ['Settings', 'Weekly Plan', 'DSA', 'System Design', 'OOP & LLD', 'Computer Networks', 'Cloud', 'Cyber Security', 'Cyber News', 'GenAI & Trends', 'SQL', 'MSc', 'Part-time', 'Networking (People)', 'Companies', 'Weekly Review'];
 
 export function planWeek(snapshot, { weekStart, today = todayDublin() }) {
   if (!parseDate(weekStart) || dayName(weekStart) !== 'Mon') throw new Error(`weekStart must be a Monday (YYYY-MM-DD), got ${weekStart}`);

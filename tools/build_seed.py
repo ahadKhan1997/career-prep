@@ -267,6 +267,38 @@ genai = [
 ]
 write('genai-trends', TOPIC, topic_rows('ai', genai))
 
+# ---------------- SQL (from scratch; ~30-60 min each) ----------------
+PG = 'https://www.postgresql.org/docs/current/'
+LC = 'https://leetcode.com/problems/'
+sql = [
+ ('Basics','SELECT, WHERE, ORDER BY, LIMIT (SQLBolt lessons 1-4)','https://sqlbolt.com/lesson/select_queries_introduction','Easy'),
+ ('Basics','Practice: Recyclable and Low Fat Products',LC+'recyclable-and-low-fat-products/','Easy'),
+ ('Basics','NULLs and three-valued logic (IS NULL, COALESCE)',PG+'functions-comparison.html','Easy'),
+ ('Basics','Practice: Find Customer Referee',LC+'find-customer-referee/','Easy'),
+ ('Joins','INNER, LEFT and self joins (SQLBolt lessons 6-7)','https://sqlbolt.com/lesson/select_queries_with_joins','Easy'),
+ ('Joins','Practice: Combine Two Tables',LC+'combine-two-tables/','Easy'),
+ ('Joins','Practice: Customers Who Never Order (anti-join)',LC+'customers-who-never-order/','Easy'),
+ ('Joins','Practice: Employees Earning More Than Their Managers (self join)',LC+'employees-earning-more-than-their-managers/','Easy'),
+ ('Aggregation','GROUP BY, HAVING and aggregate functions',PG+'tutorial-agg.html','Easy'),
+ ('Aggregation','Practice: Duplicate Emails',LC+'duplicate-emails/','Easy'),
+ ('Aggregation','Practice: Confirmation Rate',LC+'confirmation-rate/','Medium'),
+ ('Subqueries & CTEs','Subqueries and CTEs (WITH)',PG+'queries-with.html','Medium'),
+ ('Subqueries & CTEs','Practice: Second Highest Salary',LC+'second-highest-salary/','Medium',FREQ),
+ ('Subqueries & CTEs','Practice: Department Highest Salary',LC+'department-highest-salary/','Medium'),
+ ('Window functions','Window functions: ROW_NUMBER, RANK, LAG/LEAD, running totals',PG+'tutorial-window.html','Medium'),
+ ('Window functions','Practice: Rank Scores',LC+'rank-scores/','Medium'),
+ ('Window functions','Practice: Consecutive Numbers',LC+'consecutive-numbers/','Medium'),
+ ('Window functions','Practice: Restaurant Growth (moving average)',LC+'restaurant-growth/','Medium'),
+ ('Window functions','Practice: Department Top Three Salaries',LC+'department-top-three-salaries/','Hard',FREQ),
+ ('Design','Keys, constraints and normalization (1NF-3NF)',WP+'Database_normalization','Medium'),
+ ('Design','Transactions, ACID and isolation levels',PG+'transaction-iso.html','Medium'),
+ ('Performance','How indexes work (B-tree anatomy)','https://use-the-index-luke.com/sql/anatomy','Medium'),
+ ('Performance','Composite indexes and column order','https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys','Medium'),
+ ('Performance','Reading query plans: EXPLAIN and EXPLAIN ANALYZE',PG+'using-explain.html','Medium'),
+ ('Performance','Practice: Trips and Users (capstone)',LC+'trips-and-users/','Hard'),
+]
+write('sql', TOPIC, topic_rows('sql', sql))
+
 # ---------------- Settings ----------------
 timetable = {'Mon': [['14:00', '18:00']], 'Wed': [['09:00', '13:00']], 'Thu': [['09:00', '13:00']], 'Fri': [['09:00', '13:00']]}
 settings = [

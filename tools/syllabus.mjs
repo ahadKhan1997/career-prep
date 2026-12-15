@@ -10,6 +10,7 @@ export const TOPIC_FILES = {
   Cloud: 'cloud.csv',
   'Cyber Security': 'cyber-security.csv',
   'GenAI & Trends': 'genai-trends.csv',
+  SQL: 'sql.csv',
 };
 
 const root = new URL('../', import.meta.url);

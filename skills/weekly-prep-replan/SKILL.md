@@ -15,7 +15,7 @@ Ahad is preparing for SDE interviews (target 22 Aug 2027) alongside an MSc and p
 Plan the Monday after today, unless he names a week. A Sunday-evening run plans the coming Monday. If he's replanning the current week mid-week ("I'm swamped"), use this week's Monday and today's date: ticked rows are kept as they are, and only the unticked rows from today on are rebuilt (see "Mid-week replans").
 
 ### 2. Snapshot the Sheet
-Read every tab with `get_values` (range = the tab name, quoted if it has spaces, for example `'Weekly Plan'`). Tabs: Settings, Weekly Plan, DSA, System Design, OOP & LLD, Computer Networks, Cloud, Cyber Security, Cyber News, GenAI & Trends, MSc, Part-time, Networking (People), Companies, Weekly Review.
+Read every tab with `get_values` (range = the tab name, quoted if it has spaces, for example `'Weekly Plan'`). Tabs: Settings, Weekly Plan, DSA, System Design, OOP & LLD, Computer Networks, Cloud, Cyber Security, Cyber News, GenAI & Trends, SQL, MSc, Part-time, Networking (People), Companies, Weekly Review.
 
 Save them as one JSON object, `{"<tab name>": values}`, with values exactly as returned (header row first), to a scratch file `snapshot.json`.
 
@@ -92,6 +92,7 @@ Keep it short: it arrives as a phone notification.
 - DSA problems marked Done with confidence ≤ 2 come back as "Revisit:" blocks 7 and 21 days after `date_done`. A `revisit_date` set by hand is honoured too.
 - Phase dates are fixed. If a track can't finish by the target date at this pace, it is trimmed, not overloaded, and the review row says so.
 - MSc classes (`timetable_json`) are blocked, except during `breaks_json` ranges (`[{start, end, name}]`).
+- Phases 1–2 give SQL about 1 h a week (Easy 30 min, Medium 45, Hard 60), taken from the networks/cloud share. When the SQL tab has nothing left To do, that hour goes back to the other tracks.
 - Tuesday carries the biggest chunk (about 4–5 h).
 - Every week includes a cyber concept, the news digest, a GenAI slot, networking and one review.
 - Phase 3 (from 31 May) adds two timed mock interviews a week.

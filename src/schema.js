@@ -5,7 +5,7 @@ export const STATUS = ['To do', 'In progress', 'Done', 'Skipped'];
 
 const TOPIC_HEADERS = ['id', 'category', 'title', 'link', 'difficulty', 'status', 'date_done', 'confidence', 'revisit_date', 'companies', 'notes'];
 
-export const TOPIC_TABS = ['DSA', 'System Design', 'OOP & LLD', 'Computer Networks', 'Cloud', 'Cyber Security', 'GenAI & Trends'];
+export const TOPIC_TABS = ['DSA', 'System Design', 'OOP & LLD', 'Computer Networks', 'Cloud', 'Cyber Security', 'GenAI & Trends', 'SQL'];
 
 export const TABS = [
   { name: 'Settings', slug: 'settings', headers: ['key', 'value'] },
@@ -18,6 +18,7 @@ export const TABS = [
   { name: 'Cyber Security', slug: 'cyber-security', headers: TOPIC_HEADERS },
   { name: 'Cyber News', slug: 'cyber-news', headers: ['date', 'title', 'org', 'attack_type', 'lesson', 'source_url'] },
   { name: 'GenAI & Trends', slug: 'genai-trends', headers: TOPIC_HEADERS },
+  { name: 'SQL', slug: 'sql', headers: TOPIC_HEADERS },
   { name: 'MSc', slug: 'msc', headers: ['module', 'assessment', 'type', 'due_date', 'weight', 'status'] },
   { name: 'Part-time', slug: 'part-time', headers: ['date', 'start', 'end', 'notes'] },
   { name: 'Networking (People)', slug: 'networking-people', headers: ['name', 'company', 'role', 'where_met', 'last_contact', 'next_step', 'next_date'] },

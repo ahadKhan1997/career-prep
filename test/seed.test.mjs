@@ -32,7 +32,7 @@ test('topic ids are unique, links https, status To do', () => {
 });
 
 test('content sizes are within 15% of the spec', () => {
-  const target = { 'DSA': 170, 'System Design': 32, 'OOP & LLD': 24, 'Computer Networks': 15, 'Cloud': 15, 'Cyber Security': 20, 'GenAI & Trends': 12 };
+  const target = { 'DSA': 170, 'System Design': 32, 'OOP & LLD': 24, 'Computer Networks': 15, 'Cloud': 15, 'Cyber Security': 20, 'GenAI & Trends': 12, 'SQL': 25 };
   for (const [name, n] of Object.entries(target)) {
     const got = load(slugOf(name)).rows.length;
     assert.ok(Math.abs(got - n) <= Math.ceil(n * 0.15), `${name}: ${got} vs ${n}`);

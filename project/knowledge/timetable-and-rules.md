@@ -15,18 +15,19 @@ Weekdays 09:30–13:00, 14:00–18:00 and 19:00–21:00 (minus classes and shift
 |---|---|
 | DSA | 5 |
 | System design + OOP/LLD | 3 |
-| Computer networks / cloud | 2.5 |
+| Computer networks / cloud | 1.5 (2.5 once SQL is finished) |
+| SQL (Phases 1–2, until the `SQL` tab is done) | 1 |
 | Professional networking | 1 |
 | GenAI & trends | 1.5 |
 | Cyber concept + news digest | 1 |
 | Weekly review | 0.5 |
 
-Tuesday carries the most (about 4–5 h). Every week has a cyber concept, the news digest, a GenAI slot, a networking block and one review.
+SQL items are sized by difficulty (Easy 30 min, Medium 45, Hard 60), so about two a week; the 25 items take roughly 12 weeks. Tuesday carries the most (about 4–5 h). Every week has a cyber concept, the news digest, a GenAI slot, a networking block and one review.
 
 ## Phases
 | Phase | Dates | Focus |
 |---|---|---|
-| 1. Foundations | 14 Dec 2026 – 28 Feb 2027 | DSA patterns easy→medium; OOP, SOLID and core patterns; networking and cloud fundamentals; system design basics |
+| 1. Foundations | 14 Dec 2026 – 28 Feb 2027 | DSA patterns easy→medium; OOP, SOLID and core patterns; networking and cloud fundamentals; system design basics; SQL from scratch (basics → joins → aggregation → window functions → indexes and query plans) |
 | 2. Core | 1 Mar – 30 May 2027 | DSA medium (some hard); system design case studies; LLD problems; deeper cloud; GenAI |
 | 3. Interview mode | 31 May – 22 Aug 2027 | timed mixed sets, 1–2 mock interviews a week, weak-spot revision, company-specific prep, behavioural stories |
 | 4. Maintenance | 23 Aug – 30 Nov 2027 | ~5 h/week: weak DSA problem revisits plus prep for live interviews; no bonus list |

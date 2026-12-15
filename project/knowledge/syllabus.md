@@ -1,6 +1,6 @@
 # SDE Prep 2027: syllabus
 
-Generated from the seed lists by `tools/syllabus.mjs`: 292 items. The live status of each item is in the Google Sheet; this file is the reference list (ids, titles, one free resource each).
+Generated from the seed lists by `tools/syllabus.mjs`: 317 items. The live status of each item is in the Google Sheet; this file is the reference list (ids, titles, one free resource each).
 
 ## DSA (172)
 
@@ -603,6 +603,71 @@ Sheet tab: `GenAI & Trends`. Track status there, not here.
 | `ai-010` | LLM observability (Langfuse) | Medium | https://langfuse.com/docs |
 | `ai-011` | Fine-tuning and LoRA (PEFT) | Hard | https://huggingface.co/docs/peft/index |
 | `ai-012` | Running local models (Ollama) | Easy | https://github.com/ollama/ollama |
+
+## SQL (25)
+
+Sheet tab: `SQL`. Track status there, not here.
+
+
+### Basics
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-001` | SELECT, WHERE, ORDER BY, LIMIT (SQLBolt lessons 1-4) | Easy | https://sqlbolt.com/lesson/select_queries_introduction |
+| `sql-002` | Practice: Recyclable and Low Fat Products | Easy | https://leetcode.com/problems/recyclable-and-low-fat-products/ |
+| `sql-003` | NULLs and three-valued logic (IS NULL, COALESCE) | Easy | https://www.postgresql.org/docs/current/functions-comparison.html |
+| `sql-004` | Practice: Find Customer Referee | Easy | https://leetcode.com/problems/find-customer-referee/ |
+
+### Joins
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-005` | INNER, LEFT and self joins (SQLBolt lessons 6-7) | Easy | https://sqlbolt.com/lesson/select_queries_with_joins |
+| `sql-006` | Practice: Combine Two Tables | Easy | https://leetcode.com/problems/combine-two-tables/ |
+| `sql-007` | Practice: Customers Who Never Order (anti-join) | Easy | https://leetcode.com/problems/customers-who-never-order/ |
+| `sql-008` | Practice: Employees Earning More Than Their Managers (self join) | Easy | https://leetcode.com/problems/employees-earning-more-than-their-managers/ |
+
+### Aggregation
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-009` | GROUP BY, HAVING and aggregate functions | Easy | https://www.postgresql.org/docs/current/tutorial-agg.html |
+| `sql-010` | Practice: Duplicate Emails | Easy | https://leetcode.com/problems/duplicate-emails/ |
+| `sql-011` | Practice: Confirmation Rate | Medium | https://leetcode.com/problems/confirmation-rate/ |
+
+### Subqueries & CTEs
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-012` | Subqueries and CTEs (WITH) | Medium | https://www.postgresql.org/docs/current/queries-with.html |
+| `sql-013` | Practice: Second Highest Salary | Medium | https://leetcode.com/problems/second-highest-salary/ |
+| `sql-014` | Practice: Department Highest Salary | Medium | https://leetcode.com/problems/department-highest-salary/ |
+
+### Window functions
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-015` | Window functions: ROW_NUMBER, RANK, LAG/LEAD, running totals | Medium | https://www.postgresql.org/docs/current/tutorial-window.html |
+| `sql-016` | Practice: Rank Scores | Medium | https://leetcode.com/problems/rank-scores/ |
+| `sql-017` | Practice: Consecutive Numbers | Medium | https://leetcode.com/problems/consecutive-numbers/ |
+| `sql-018` | Practice: Restaurant Growth (moving average) | Medium | https://leetcode.com/problems/restaurant-growth/ |
+| `sql-019` | Practice: Department Top Three Salaries | Hard | https://leetcode.com/problems/department-top-three-salaries/ |
+
+### Design
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-020` | Keys, constraints and normalization (1NF-3NF) | Medium | https://en.wikipedia.org/wiki/Database_normalization |
+| `sql-021` | Transactions, ACID and isolation levels | Medium | https://www.postgresql.org/docs/current/transaction-iso.html |
+
+### Performance
+
+| id | title | difficulty | resource |
+|---|---|---|---|
+| `sql-022` | How indexes work (B-tree anatomy) | Medium | https://use-the-index-luke.com/sql/anatomy |
+| `sql-023` | Composite indexes and column order | Medium | https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys |
+| `sql-024` | Reading query plans: EXPLAIN and EXPLAIN ANALYZE | Medium | https://www.postgresql.org/docs/current/using-explain.html |
+| `sql-025` | Practice: Trips and Users (capstone) | Hard | https://leetcode.com/problems/trips-and-users/ |
 
 ## Target companies (15)
 
